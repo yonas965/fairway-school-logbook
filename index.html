@@ -300,7 +300,8 @@
   .parts-builder-title { font-size: 0.78rem; font-weight: 700; color: #92400e; margin-bottom: 8px; }
   .part-row { display: grid; grid-template-columns: 2fr 0.8fr 1fr 1fr auto; gap: 6px; margin-bottom: 6px; align-items: center; }
 
-  table.data-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  table.data-table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 0.78rem; }
+table.data-table th, table.data-table td { white-space: nowrap; }
   table.data-table th, table.data-table td { border: 1px solid #e2e8f0; padding: 7px 7px; text-align: left; }
   table.data-table th { background: #f1f5f9; color: #1e293b; font-weight: 700; }
   table.data-table tr:nth-child(even) td { background: #f8fafc; }
