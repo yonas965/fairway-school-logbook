@@ -879,41 +879,15 @@
 
   // ==================== 1. INLINE PWA MANIFEST & SERVICE WORKER ====================
   let deferredInstallPrompt = null;
-  function setupPWA() {
-    const iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0f172a"/><rect x="36" y="42" width="120" height="96" rx="18" fill="#1e3a8a" stroke="#f59e0b" stroke-width="8"/><circle cx="64" cy="146" r="14" fill="#f59e0b"/><circle cx="128" cy="146" r="14" fill="#f59e0b"/><rect x="52" y="60" width="88" height="36" rx="8" fill="#dbeafe"/></svg>';
-    const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
-
-    const manifest = {
-      name: 'ፌርዌይ ስኩል v2',
-      short_name: 'ፌርዌይ ስኩል',
-      start_url: '.',
-      display: 'standalone',
-      background_color: '#f1f5f9',
-      theme_color: '#0f172a',
-      icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
-    };
-    try {
-      const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = URL.createObjectURL(mBlob);
-      document.head.appendChild(link);
-    } catch (e) {}
-
-    // Lightweight inline Service Worker over HTTPS/localhost only
-    if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
-      try {
-        const swCode = "self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',()=>{});";
-        const swBlob = new Blob([swCode], { type: 'text/javascript' });
-        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function () {});
-      } catch (e) {}
-    }
-
-    window.addEventListener('beforeinstallprompt', function (e) {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
-  }
+  function setupPWA() { 
+ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) { 
+ navigator.serviceWorker.register('./sw.js').catch(function () {}); 
+ } 
+ window.addEventListener('beforeinstallprompt', function (e) { 
+ e.preventDefault(); 
+ deferredInstallPrompt = e; 
+ }); 
+ }
 
   // ==================== 2. ETHIOPIAN CALENDAR ====================
   const ETH_MONTHS = ['መስከረም', 'ጥቅምት', 'ኅዳር', 'ታኅሣሥ', 'ጥር', 'የካቲት', 'መጋቢት', 'ሚያዝያ', 'ግንቦት', 'ሰኔ', 'ሐምሌ', 'ነሐሴ', 'ጳጉሜ'];
