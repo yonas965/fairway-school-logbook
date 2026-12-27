@@ -1109,6 +1109,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
     $('sigDriverName').value = state.profile.sigDriverName || '';
     $('sigDeanName').value = state.profile.sigDeanName || '';
     $('serviceIntervalInput').value = state.profile.serviceInterval || 5000;
+    $('svcBaselineInput').value = state.profile.svcBaselineKm || '';
     loadMonth(state.year, state.month);
   }
 
@@ -1341,14 +1342,23 @@ table.data-table th, table.data-table td { white-space: nowrap; }
         const v = parseNum(m.km); if (v !== null && v > lastSvcKm) lastSvcKm = v;
       }
     });
-    const rem = (lastSvcKm + interval) - currentKm;
-    $('svcCurrentKm').textContent = fmtNum(currentKm) || '0';
-    $('svcLastKm').textContent = fmtNum(lastSvcKm) || '0';
-    $('svcRemainingKm').textContent = fmtNum(rem) || '0';
-    const box = $('svcRemainingBox'), lbl = $('svcStatusLabel');
-    if (rem <= 0 && currentKm > 0) { box.className = 'svc-box due'; lbl.textContent = 'ሰርቪስ ደርሷል!'; }
-    else if (rem <= 500 && currentKm > 0) { box.className = 'svc-box warn'; lbl.textContent = 'ሰርቪስ ሊደርስ ነው!'; }
-    else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪስ የሚቀረው'; }
+    const baseline = parseNum(state.profile.svcBaselineKm);
+if (baseline !== null && baseline > lastSvcKm) lastSvcKm = baseline;
+const box = $('svcRemainingBox'), lbl = $('svcStatusLabel');
+$('svcCurrentKm').textContent = fmtNum(currentKm) || '0';
+if (lastSvcKm <= 0) {
+$('svcLastKm').textContent = '—';
+$('svcRemainingKm').textContent = '—';
+box.className = 'svc-box warn';
+lbl.textContent = 'መጀመሪያ የመጨረሻ ሰርቪስ ኪ.ሜ ያስገቡ';
+} else {
+const rem = (lastSvcKm + interval) - currentKm;
+$('svcLastKm').textContent = fmtNum(lastSvcKm) || '0';
+$('svcRemainingKm').textContent = fmtNum(rem) || '0';
+if (rem <= 0 && currentKm > 0) { box.className = 'svc-box due'; lbl.textContent = 'ሰርቪስ ደርሷል!'; }
+else if (rem <= 500 && currentKm > 0) { box.className = 'svc-box warn'; lbl.textContent = 'ሰርቪስ ሊደርስ ነው!'; }
+else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪስ የሚቀረው'; }
+}
   }
 
   // ==================== 6. PAYMENTS & DASHBOARD ====================
@@ -1877,6 +1887,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
 
     // Maintenance & Parts
     $('serviceIntervalInput').addEventListener('input', function () { state.profile.serviceInterval = parseNum($('serviceIntervalInput').value) || 5000; saveProfile(); renderFuelAndMaint(); });
+    $('svcBaselineInput').addEventListener('input', function () { state.profile.svcBaselineKm = $('svcBaselineInput').value; saveProfile(); renderFuelAndMaint(); });
     $('addPartRowBtn').addEventListener('click', function () { state.draftParts.push({ name: '', qty: 1, unitPrice: 0 }); renderPartsBuilder(); });
     $('partsRowsContainer').addEventListener('input', function (e) {
       const idx = parseInt(e.target.getAttribute('data-part-idx'), 10), field = e.target.getAttribute('data-part-field');
