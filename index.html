@@ -907,7 +907,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
   let deferredInstallPrompt = null;
   function setupPWA() {
     if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
-      navigator.serviceWorker.register('./sw.js').then(function (reg) {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
         const label = document.getElementById('offlineLabel');
         if (label) label.textContent = 'Offline Ready';
         // አዲስ ስሪት ሲገኝ ያሳውቃል
