@@ -1,6 +1,6 @@
 /* Fairway School Logbook - Service Worker
    ስሪት ሲቀይሩ VERSION ን ከ index.html ውስጥ ካለው APP_VERSION ጋር እኩል ያድርጉ። */
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'fws-logbook-' + VERSION;
 const FILES = [
   './',
@@ -8,7 +8,8 @@ const FILES = [
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
-  './icon-maskable-512.png'
+  './icon-maskable-512.png',
+  './sync.js'
 ];
 
 self.addEventListener('install', function (event) {
@@ -43,7 +44,7 @@ self.addEventListener('fetch', function (event) {
 
   // Network first, ኦፍላይን ከሆነ ከ cache
   event.respondWith(
-  fetch(req, { cache: 'no-cache' })
+    fetch(req, { cache: 'no-cache' })
       .then(function (res) {
         if (res && res.status === 200 && res.type === 'basic') {
           const copy = res.clone();
