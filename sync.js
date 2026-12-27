@@ -16,7 +16,7 @@
   const saveBase = () => localStorage.setItem(BASE, JSON.stringify(base));
 
   const bar = document.createElement('div');
-  bar.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;background:#0f172a;color:#fff;padding:8px 12px;border-radius:10px;font-size:14px';
+  bar.style.cssText = 'position:fixed;left:8px;bottom:84px;z-index:99999;background:#0f172a;color:#fff;padding:8px 12px;border-radius:10px;font-size:13px;box-shadow:0 6px 18px rgba(15,23,42,.3);max-width:calc(100vw - 16px)';
   document.body.appendChild(bar);
   const status = t => { bar.textContent = t; };
 
