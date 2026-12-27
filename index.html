@@ -795,7 +795,6 @@
 </div>
 
 <!-- ==================== MODALS ==================== -->
-<!-- Smart Print Selector -->
 <div id="printModal" class="modal-backdrop" role="dialog" aria-modal="true">
   <div class="modal-box">
     <h3>Smart Print Selector — ሪፖርት ይምረጡ</h3>
@@ -810,7 +809,6 @@
   </div>
 </div>
 
-<!-- Multi-Vehicle Manager Modal -->
 <div id="vehicleModal" class="modal-backdrop" role="dialog" aria-modal="true">
   <div class="modal-box">
     <h3>የተሽከርካሪዎች መቀያየሪያና አስተዳደር</h3>
@@ -825,7 +823,6 @@
   </div>
 </div>
 
-<!-- PIN Settings Modal -->
 <div id="pinSettingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
   <div class="modal-box">
     <h3>ባለ 4-ዲጂት PIN ቁልፍ ቅንብር</h3>
@@ -842,7 +839,6 @@
   </div>
 </div>
 
-<!-- Quick Share Modal -->
 <div id="shareModal" class="modal-backdrop" role="dialog" aria-modal="true">
   <div class="modal-box">
     <h3>ፈጣን ማጋራት (Telegram / WhatsApp)</h3>
@@ -856,7 +852,6 @@
   </div>
 </div>
 
-<!-- Clear Month Modal -->
 <div id="clearModal" class="modal-backdrop" role="dialog" aria-modal="true">
   <div class="modal-box">
     <h3>የወሩን መረጃ ማጽዳት</h3>
@@ -875,38 +870,9 @@
 (function () {
   'use strict';
 
-  // ==================== 1. INLINE PWA MANIFEST & SERVICE WORKER ====================
+  // ==================== 1. PWA INSTALL PROMPT ====================
   let deferredInstallPrompt = null;
   function setupPWA() {
-    const iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0f172a"/><rect x="36" y="42" width="120" height="96" rx="18" fill="#1e3a8a" stroke="#f59e0b" stroke-width="8"/><circle cx="64" cy="146" r="14" fill="#f59e0b"/><circle cx="128" cy="146" r="14" fill="#f59e0b"/><rect x="52" y="60" width="88" height="36" rx="8" fill="#dbeafe"/></svg>';
-    const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
-
-    const manifest = {
-      name: 'ፌርዌይ ስኩል v2',
-      short_name: 'ፌርዌይ ስኩል',
-      start_url: '.',
-      display: 'standalone',
-      background_color: '#f1f5f9',
-      theme_color: '#0f172a',
-      icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
-    };
-    try {
-      const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = URL.createObjectURL(mBlob);
-      document.head.appendChild(link);
-    } catch (e) {}
-
-    // Lightweight inline Service Worker over HTTPS/localhost only
-    if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
-      try {
-        const swCode = "self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',()=>{});";
-        const swBlob = new Blob([swCode], { type: 'text/javascript' });
-        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function () {});
-      } catch (e) {}
-    }
-
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
       deferredInstallPrompt = e;
@@ -972,7 +938,6 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.className = ''; }, 2700);
   }
 
-  // Migrate legacy v1 keys seamlessly into first vehicle
   function initVehiclesAndMigrate() {
     let vehicles = safeGetJSON(KEY_VEHICLES, null);
     if (!vehicles || !vehicles.length) {
@@ -1471,7 +1436,6 @@
   function switchMonth(y, m) { loadMonth(y, m); renderLogbook(); renderFuelAndMaint(); renderDashboard(); }
 
   function initEvents() {
-    // Tabs
     const tabBtns = document.querySelectorAll('.tab-btn'), tabPanels = document.querySelectorAll('.tab-panel');
     tabBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1484,12 +1448,10 @@
       });
     });
 
-    // Generic modal close
     document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
       btn.addEventListener('click', function () { $(btn.getAttribute('data-close-modal')).classList.remove('open'); });
     });
 
-    // Install App (PWA)
     $('installAppBtn').addEventListener('click', function () {
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
@@ -1499,7 +1461,6 @@
       }
     });
 
-    // Vehicle Switcher
     $('vehicleSelect').addEventListener('change', function () {
       state.activeVehId = $('vehicleSelect').value;
       localStorage.setItem(KEY_ACTIVE_VEH, state.activeVehId);
@@ -1531,7 +1492,6 @@
       showToast('አዲስ ተሽከርካሪ ተጨምሯል');
     });
 
-    // Month / Year
     $('monthSelect').addEventListener('change', function () { switchMonth(parseInt($('yearSelect').value, 10), parseInt($('monthSelect').value, 10)); });
     $('yearSelect').addEventListener('change', function () { switchMonth(parseInt($('yearSelect').value, 10), parseInt($('monthSelect').value, 10)); });
     $('prevMonthBtn').addEventListener('click', function () { let y = state.year, m = state.month - 1; if (m < 1) { m = 13; y--; } if (y >= 2015) switchMonth(y, m); });
@@ -1541,13 +1501,11 @@
       $(id).addEventListener('input', function () { state.profile[id] = $(id).value; saveProfile(); });
     });
 
-    // Auto-fill toggle
     $('autoFillToggle').addEventListener('change', function () {
       state.autoFill = $('autoFillToggle').checked;
       localStorage.setItem(KEY_AUTOFILL, state.autoFill ? '1' : '0');
     });
 
-    // Logbook input + Auto-fill next empty Start KM
     $('logTableBody').addEventListener('input', function (e) {
       const t = e.target;
       if (!t || !t.matches('input[data-day][data-field]')) return;
@@ -1572,7 +1530,6 @@
       recalcLogbook();
     });
 
-    // Lock / Clear
     $('toggleLockBtn').addEventListener('click', function () {
       state.isLocked = !state.isLocked;
       try { localStorage.setItem(lockKey(state.year, state.month), state.isLocked ? '1' : '0'); } catch (e) {}
@@ -1587,7 +1544,6 @@
       state.rows = {}; saveMonth(); renderLogbook(); $('clearModal').classList.remove('open'); showToast('የወሩ መረጃ ጸድቷል');
     });
 
-    // PIN Settings & Pad
     $('pinSettingsBtn').addEventListener('click', function () { $('pinSettingsModal').classList.add('open'); });
     $('savePinBtn').addEventListener('click', function () {
       const p = ($('newPinInput').value || '').trim();
@@ -1613,7 +1569,6 @@
     $('pinClearKey').addEventListener('click', function () { state.pinBuffer = ''; updatePinDots(); });
     $('pinBackKey').addEventListener('click', function () { state.pinBuffer = state.pinBuffer.slice(0, -1); updatePinDots(); });
 
-    // Smart Print
     $('smartPrintBtn').addEventListener('click', function () {
       $('printModalMeta').textContent = (state.profile.plateNumber || '') + ' — ' + ETH_MONTHS[state.month - 1] + ' ' + state.year;
       $('printModal').classList.add('open');
@@ -1625,7 +1580,6 @@
     $('printFuelBtn').addEventListener('click', function () { runPrint('fuel'); });
     $('printMaintBtn').addEventListener('click', function () { runPrint('maint'); });
 
-    // Quick Share & CSV
     $('csvBtn').addEventListener('click', exportCSV);
     $('quickShareBtn').addEventListener('click', function () {
       $('shareTextArea').value = buildShareText();
@@ -1643,7 +1597,6 @@
       }
     });
 
-    // Full Backup & Restore (all vehicles + PIN + settings)
     $('backupBtn').addEventListener('click', function () {
       const backup = {};
       for (let i = 0; i < localStorage.length; i++) {
@@ -1675,7 +1628,6 @@
       reader.readAsText(file); $('restoreFileInput').value = '';
     });
 
-    // Fuel
     $('fuelLiters').addEventListener('input', updateFuelPreview);
     $('fuelUnitPrice').addEventListener('input', updateFuelPreview);
     $('fuelForm').addEventListener('submit', function (e) {
@@ -1690,7 +1642,6 @@
       if (idx !== null) { state.fuel.splice(parseInt(idx, 10), 1); safeSetJSON(vPrefix() + 'fuel', state.fuel); renderFuelAndMaint(); showToast('ተሰርዟል'); }
     });
 
-    // Maintenance & Parts
     $('serviceIntervalInput').addEventListener('input', function () { state.profile.serviceInterval = parseNum($('serviceIntervalInput').value) || 5000; saveProfile(); renderFuelAndMaint(); });
     $('addPartRowBtn').addEventListener('click', function () { state.draftParts.push({ name: '', qty: 1, unitPrice: 0 }); renderPartsBuilder(); });
     $('partsRowsContainer').addEventListener('input', function (e) {
@@ -1720,7 +1671,6 @@
       if (idx !== null) { state.maint.splice(parseInt(idx, 10), 1); safeSetJSON(vPrefix() + 'maint', state.maint); renderFuelAndMaint(); showToast('ተሰርዟል'); }
     });
 
-    // Payments & Notes
     $('payTxId').addEventListener('input', function () {
       const v = $('payTxId').value.trim().toLowerCase();
       $('dupTxWarning').classList.toggle('show', !!(v && state.payments.some(function (p) { return (p.txId || '').toLowerCase() === v; })));
@@ -1762,6 +1712,15 @@
     if (localStorage.getItem(KEY_PIN)) openPinOverlay();
   });
 })();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.error('SW registration failed:', err);
+      });
+    });
+  }
 </script>
 </body>
 </html>
