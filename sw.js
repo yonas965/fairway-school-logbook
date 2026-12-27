@@ -43,7 +43,7 @@ self.addEventListener('fetch', function (event) {
 
   // Network first, ኦፍላይን ከሆነ ከ cache
   event.respondWith(
-    «fetch(req, { cache: 'no-cache' })»
+  fetch(req, { cache: 'no-cache' })
       .then(function (res) {
         if (res && res.status === 200 && res.type === 'basic') {
           const copy = res.clone();
