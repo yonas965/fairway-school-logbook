@@ -16,11 +16,22 @@
   const saveBase = () => localStorage.setItem(BASE, JSON.stringify(base));
 
   const bar = document.createElement('div');
-  bar.style.cssText = 'position:fixed;left:8px;bottom:84px;z-index:99999;background:#0f172a;color:#fff;padding:8px 12px;border-radius:10px;font-size:13px;box-shadow:0 6px 18px rgba(15,23,42,.3);max-width:calc(100vw - 16px)';
+  bar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:84px;margin:auto;max-width:340px;z-index:1100;background:#0f172a;color:#fff;padding:10px 12px;border-radius:12px;font-size:13px;text-align:center;box-shadow:0 6px 18px rgba(15,23,42,.3);display:none';
   document.body.appendChild(bar);
-  const status = t => { bar.textContent = t; };
+  const dot = document.getElementById('syncDot');
+  let message = 'አልገባም', timer;
+  const show = () => { bar.textContent = message; bar.style.display = 'block'; clearTimeout(timer); timer = setTimeout(() => { bar.style.display = 'none'; }, 3000); };
+  const status = t => {
+    message = t;
+    if (dot) dot.dataset.state = t.startsWith('⚠') ? 'err' : t.includes('...') ? 'busy' : 'ok';
+  };
+  if (dot) dot.onclick = () => { if (auth.currentUser) show(); };
+  addEventListener('offline', () => { if (dot) dot.dataset.state = 'off'; message = 'ኢንተርኔት የለም፤ ስልክ ላይ ይቀመጣል'; });
+  addEventListener('online', () => { if (ready) status('☁️ ተገናኝቷል'); });
 
   function loginForm() {
+    clearTimeout(timer); bar.style.display = 'block';
+    if (dot) dot.dataset.state = 'off';
     bar.innerHTML = '<form><input type="email" placeholder="ኢሜይል" required style="display:block;margin:4px 0;padding:6px"><input type="password" placeholder="የይለፍ ቃል" required style="display:block;margin:4px 0;padding:6px"><button style="padding:6px 14px">ግባ</button> <span></span></form>';
     const f = bar.firstChild;
     f.onsubmit = e => { e.preventDefault(); auth.signInWithEmailAndPassword(f[0].value.trim(), f[1].value).catch(err => { f.querySelector('span').textContent = err.code; }); };
@@ -68,6 +79,7 @@
   auth.onAuthStateChanged(u => {
     ready = false;
     if (!u) return loginForm();
+    bar.style.display = 'none';
     col = db.collection('users').doc(u.uid).collection('data');
     start();
   });
