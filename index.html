@@ -680,7 +680,6 @@ table.data-table th, table.data-table td { white-space: nowrap; }
     .pr-meta { font-size:8.4pt; line-height:1.7; }
     .pr-sigs { display:flex; gap:10px; margin-top:5px; font-size:8.2pt; break-inside:avoid; align-items:stretch; }
     .pr-sig { flex:1; border:1px solid #94a3b8; border-top:3px solid #12336b; border-radius:4px; padding:5px 9px; display:flex; flex-direction:column; justify-content:space-between; gap:7px; }
-    .pr-stamp { width:20mm; height:20mm; margin-right:1mm; box-sizing:border-box; border:1.5px dashed #64748b; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#64748b; }
     table.print-table tbody tr { height:7.1mm; }
   }
 </style>
@@ -1727,7 +1726,7 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
     const d = esc(state.profile.sigDriverName || state.profile.driverName) || '________________';
     const dean = esc(state.profile.sigDeanName) || '________________';
     const box = function (role, name) { return '<div class="pr-sig"><div><strong>' + role + '፦</strong> ' + name + '</div><div>ፊርማ፦ ______________ &nbsp; ቀን፦ __________</div></div>'; };
-    return '<div class="pr-sigs">' + box('አሽከርካሪ', d) + box('ስኩል ዲን / ኃላፊ', dean) + '<div class="pr-stamp">ማህተም</div></div>';
+    return '<div class="pr-sigs">' + box('አሽከርካሪ', d) + box('ስኩል ዲን / ኃላፊ', dean) + '</div>';
   }
   function buildLogSheet(sD, eD, pg, totPg, showFooter) {
     const mName = ETH_MONTHS[state.month - 1];
