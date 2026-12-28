@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ፌርዌይ ስኩል">
-<title>ፌርዌይ ስኩል - የተሽከርካሪ እንቅስቃሴ መመዝገቢያ v7</title>
+<title>ፌርዌይ ስኩል - የተሽከርካሪ እንቅስቃሴ መመዝገቢያ v11</title>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('fws_theme')}catch(e){}
 if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
@@ -495,6 +495,128 @@ table.data-table th, table.data-table td { white-space: nowrap; }
   @keyframes splashOut { to { opacity:0; visibility:hidden; } }
   @media print { #splash { display:none !important; } }
 
+  .day-cell { cursor:pointer; }
+  .day-status { font-size:.66rem; opacity:.6; max-width:86px; margin:2px auto 0; white-space:normal; }
+  .day-status.set { opacity:1; background:#64748b; color:#fff; border-radius:6px; padding:1px 4px; }
+
+  @media screen {
+    .log-scroll { overflow:auto; max-height:calc(100vh - 140px); max-height:calc(100dvh - 140px); }
+    .log-scroll thead th { position:sticky; top:0; z-index:8; }
+    .log-scroll thead tr:nth-child(2) th { top:var(--head1, 30px); }
+    .log-scroll thead th.sticky-col { left:0; z-index:12; }
+    .log-scroll tbody .day-cell { z-index:5; }
+  }
+
+  @media screen {
+    #quickBar { display:none; position:fixed; left:8px; right:8px; z-index:1150; gap:8px; align-items:center; overflow-x:auto; background:#0f172a; color:#fff; padding:9px 10px; border-radius:14px; box-shadow:0 8px 24px rgba(15,23,42,.35); }
+    #quickBar b { flex:none; font-size:.76rem; color:#fbbf24; }
+    #quickBar button { flex:none; border:0; border-radius:999px; padding:9px 13px; background:#1e293b; color:#fff; font:700 .82rem inherit; font-family:inherit; }
+    table.log-table td.note-cell { text-align:left; padding:10px 14px; background:#e5e7eb; color:#374151; font-weight:800; cursor:pointer; }
+    table.log-table td.note-cell.soft { background:#f3f4f6; color:#6b7280; font-weight:600; }
+    [data-theme="dark"] table.log-table td.note-cell { background:#26334f !important; }
+    .note-tx { display:inline-block; position:sticky; left:110px; white-space:nowrap; }
+    .today-row .day-cell { box-shadow:inset 4px 0 0 #2563eb; }
+    .today-row .day-cell::after { content:"ዛሬ"; display:inline-block; font-size:.6rem; background:#2563eb; color:#fff; border-radius:6px; padding:0 6px; }
+  }
+
+  /* ==================== v11 DESIGN ==================== */
+  @media screen {
+    :root { --bg:#eef1f7; --radius:20px; --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -12px rgba(16,24,40,.14); }
+    body { -webkit-tap-highlight-color:transparent; }
+    .app-shell { padding-bottom:108px !important; }
+    button { transition:transform .12s ease, filter .12s ease; }
+    button:active { transform:scale(.96); }
+    :focus-visible { outline:3px solid #60a5fa; outline-offset:2px; }
+
+    .topbar { background:radial-gradient(120% 140% at 100% 0,#2b4bb8 0,transparent 55%),linear-gradient(150deg,#0b1437,#14235c) !important; border:0 !important; border-radius:26px; padding:16px; color:#fff; box-shadow:0 18px 34px -18px rgba(11,20,55,.8); }
+    .topbar .brand-text h1 { color:#fff !important; }
+    .topbar .brand-text p { color:#b9c6f2; }
+    .topbar .brand-icon { background:linear-gradient(145deg,#ffd34d,#f59e0b); }
+    .topbar .brand-icon svg { stroke:#0b1437; }
+    .topbar :is(.icon-btn,.nav-btn,select,input) { background-color:rgba(255,255,255,.1) !important; border:1px solid rgba(255,255,255,.16) !important; color:#fff !important; }
+    .topbar option { color:#0f172a; background:#fff; }
+    .topbar select { color-scheme:dark; border-radius:14px; }
+    .topbar .nav-btn { width:36px; }
+    .period-row,.period-selects { gap:6px; }
+    .period-selects select { padding:0 8px; }
+    .topbar .btn-amber,.topbar .btn-mini { background:linear-gradient(145deg,#ffd34d,#f59e0b) !important; color:#0b1437 !important; border:0; border-radius:13px; font-weight:800; }
+    .topbar .link-btn { color:#c7d2fe !important; }
+    .topbar label { color:#c7d2fe !important; }
+    .profile-panel { border-top-color:rgba(255,255,255,.18); }
+
+    .card,.table-card { border:1px solid rgba(15,23,42,.06); border-radius:22px; box-shadow:var(--shadow); }
+    #tab-logbook .kpi-grid { display:grid; grid-template-columns:1fr 1fr !important; gap:10px; }
+    #tab-logbook .kpi-grid .kpi-card:first-child { display:none; }
+    #tab-logbook .kpi-badge { display:none; }
+    #tab-logbook .kpi-card.emerald { order:-1; grid-column:1 / -1; padding:20px; }
+    .kpi-card { position:relative; overflow:hidden; }
+    .kpi-card .kpi-val { font-size:1.7rem; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+    .kpi-card.emerald { background:linear-gradient(135deg,#2952e3,#5b35d5) !important; border:0 !important; color:#fff; box-shadow:0 16px 30px -16px rgba(67,56,202,.9); }
+    .kpi-card.emerald :is(.kpi-label,.kpi-val,.kpi-unit) { color:#fff !important; }
+    .kpi-card.emerald .kpi-val { font-size:2.6rem; }
+    .kpi-card.emerald::after { content:""; position:absolute; right:-34px; top:-34px; width:140px; height:140px; border-radius:50%; border:22px solid rgba(255,255,255,.1); }
+    #tab-dashboard .kpi-grid { grid-template-columns:1fr 1fr !important; }
+    #tab-dashboard .kpi-card.emerald { grid-column:1 / -1; }
+
+    .btn { border-radius:13px; min-height:40px; font-weight:800; }
+    .btn-sky,.btn-indigo,.btn-emerald { background:linear-gradient(135deg,#2952e3,#4338ca) !important; border:0 !important; }
+    .field-input,.field-textarea { border-radius:14px; min-height:46px; border:1.5px solid var(--border); }
+    .field-input:focus,.field-textarea:focus { border-color:#2952e3; box-shadow:0 0 0 4px rgba(41,82,227,.14); outline:none; }
+
+    table.log-table thead th { letter-spacing:0; border-color:rgba(100,116,139,.22); }
+    table.log-table td { border-color:#e6eaf2; }
+    table.log-table .log-input { min-height:44px; font-variant-numeric:tabular-nums; }
+    .log-input:focus { background:#eef4ff; box-shadow:inset 0 0 0 2px #2952e3; border-radius:8px; }
+
+    nav.tabs { left:12px; right:12px; bottom:calc(10px + env(safe-area-inset-bottom)); padding:6px; border-radius:24px; border:1px solid rgba(15,23,42,.06); box-shadow:0 14px 34px -10px rgba(15,23,42,.35); }
+    .tab-btn { border-radius:18px; }
+    .tab-btn.active { background:linear-gradient(135deg,#2952e3,#4338ca) !important; color:#fff !important; }
+    #quickBar { bottom:90px; border-radius:18px; }
+    .log-scroll { max-height:calc(100dvh - 160px); }
+
+    .modal-box { border-radius:26px; padding:22px; box-shadow:0 30px 60px -20px rgba(0,0,0,.5); }
+    .modal-backdrop { backdrop-filter:blur(6px); }
+    .menu-sheet { border-radius:28px 28px 0 0; }
+    .menu-item .mi-ic { width:38px; height:38px; border-radius:12px; display:flex; align-items:center; background:rgba(41,82,227,.1); color:#2952e3; }
+    .menu-item.danger .mi-ic { background:rgba(225,29,72,.1); color:#e11d48; }
+
+    .pay-cols { grid-template-columns:minmax(0,1fr) !important; margin-top:12px; }
+    .pay-hero { display:flex; flex-direction:column; gap:4px; padding:22px; border-radius:24px; color:#fff; background:linear-gradient(135deg,#047857,#0d9488); box-shadow:0 16px 30px -16px rgba(4,120,87,.9); }
+    .pay-hero strong { font-size:2.3rem; font-variant-numeric:tabular-nums; }
+    .pay-hero em { font-size:1rem; font-style:normal; opacity:.8; }
+    #paymentForm { grid-template-columns:1fr 1fr !important; }
+    #payNote,#payTxId,#payDate { grid-column:1 / -1; }
+    .period-selects { grid-template-columns:1fr 1.15fr !important; }
+    .period-selects select { font-size:.84rem !important; }
+    #paymentSearch { max-width:none !important; width:100%; }
+    table.pay-table, .pay-table tbody { display:block; width:100%; min-width:0; }
+    .pay-table thead { display:none; }
+    .pay-table tr { display:grid; grid-template-columns:1fr auto auto; gap:2px 10px; padding:12px 0; border-bottom:1px solid var(--border); }
+    .pay-table td { display:block; border:0 !important; padding:0 !important; text-align:left; overflow-wrap:anywhere; }
+    .pay-table td[colspan] { grid-column:1 / -1; text-align:center; padding:22px 0 !important; }
+    .pay-table td:nth-child(2) { text-align:right; font-size:1.05rem; }
+    .pay-table td:nth-child(6) { grid-column:3; grid-row:1 / span 2; }
+
+    #splash { background:radial-gradient(90% 60% at 50% 35%,#24409e 0,#0b1437 70%); }
+    #splash img { border-radius:30px; animation:pop .7s cubic-bezier(.2,1.4,.4,1) both; }
+    #splash strong { font-size:1.7rem; animation:rise .6s .25s both; }
+    #splash span { animation:rise .6s .5s both; }
+    #splash::after { content:""; width:120px; height:4px; border-radius:4px; background:linear-gradient(90deg,#f59e0b,#ffd34d); transform-origin:left; animation:load 1.6s .2s both; }
+    @keyframes pop { from { transform:scale(.6); opacity:0; } }
+    @keyframes rise { from { transform:translateY(12px); opacity:0; } }
+    @keyframes load { from { transform:scaleX(0); } }
+
+    [data-theme="dark"] { --bg:#070b16; }
+    [data-theme="dark"] :is(.card,.table-card,.tabs) { border-color:#223052 !important; }
+    [data-theme="dark"] .tab-btn.active { color:#fff !important; }
+    [data-theme="dark"] .log-input:focus { background-color:#1d2a4a !important; }
+    :root[data-theme="dark"] .card.kpi-card.emerald { background:linear-gradient(135deg,#2952e3,#5b35d5) !important; }
+    :root[data-theme="dark"] .svc-box { background:#1b2640 !important; border-color:#2a3654 !important; }
+    :root[data-theme="dark"] :is(.svc-label,.svc-val,h2,h3) { color:#e8edf7 !important; }
+    :root[data-theme="dark"] .card p { color:#9fadc6 !important; }
+    @media (prefers-reduced-motion:reduce) { * { animation-duration:.01ms !important; transition:none !important; } #splash { animation-delay:.8s !important; } }
+  }
+
   /* ==================== PRINT / PDF ==================== */
   @media print {
     @page { size: A4 landscape; margin: 7mm 8mm; }
@@ -524,7 +646,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
     <div style="width:48px;height:48px;margin:0 auto;border-radius:14px;background:#eff6ff;display:flex;align-items:center;justify-content:center;">
       <svg width="24" height="24" fill="none" stroke="#1e3a8a" stroke-width="2.2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
     </div>
-    <h2>ፌርዌይ ስኩል v7 ተቆልፏል</h2>
+    <h2>ፌርዌይ ስኩል v11 ተቆልፏል</h2>
     <p>መተግበሪያውን ለመክፈት ባለ 4-ዲጂት PIN ያስገቡ</p>
     <div class="pin-dots" id="pinDots">
       <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
@@ -559,7 +681,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
           </svg>
         </div>
         <div class="brand-text">
-          <h1>ፌርዌይ ስኩል <span class="v-badge">v7</span></h1>
+          <h1>ፌርዌይ ስኩል <span class="v-badge">v11</span></h1>
           <p><span class="offline-dot"></span><span id="offlineLabel">Offline Ready</span></p>
         </div>
       </div>
@@ -678,7 +800,8 @@ table.data-table th, table.data-table td { white-space: nowrap; }
         </div>
       </div>
 
-      <div class="table-scroll">
+      <label style="display:flex;gap:8px;align-items:center;padding:8px 12px;font-size:.8rem;font-weight:700;"><input type="checkbox" id="autoNoOrder"> ባዶ ልዩ ትእዛዝን በራሱ «የለም» በል</label>
+      <div class="table-scroll log-scroll">
         <table class="log-table">
           <thead>
             <tr>
@@ -839,7 +962,8 @@ table.data-table th, table.data-table td { white-space: nowrap; }
 
   <!-- ==================== TAB 3: PAYMENTS & NOTES ==================== -->
   <section id="tab-payments" class="tab-panel">
-    <div class="two-col" style="margin-top:0;grid-template-columns:2fr 1fr;">
+    <div class="pay-hero"><small>ጠቅላላ የተመዘገበ ክፍያ</small><strong><span id="payTotal">0.00</span> <em>ብር</em></strong><span id="payCount">0 ደረሰኝ</span></div>
+    <div class="two-col pay-cols">
       <div class="card">
         <div class="section-head">
           <div>
@@ -858,7 +982,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
           <button type="submit" class="btn btn-emerald" style="grid-column:1 / -1;">+ ክፍያ መዝግብ</button>
         </form>
         <div class="table-scroll">
-          <table class="data-table">
+          <table class="data-table pay-table">
             <thead><tr><th>ኮድ</th><th>መጠን</th><th>ቀን</th><th>Tx ID</th><th>ማስታወሻ</th><th style="width:32px;"></th></tr></thead>
             <tbody id="paymentTableBody"></tbody>
           </table>
@@ -995,6 +1119,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
   </div>
 </div>
 
+<div id="quickBar"></div>
 <div id="printContainer"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -1101,7 +1226,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
   const KEY_PIN_HASH = V2_PREFIX + 'pin_hash';
   const KEY_LAST_BACKUP = V2_PREFIX + 'last_backup';
   const KEY_BACKUP_SNOOZE = V2_PREFIX + 'backup_snooze';
-  const APP_VERSION = 'v7';
+  const APP_VERSION = 'v11';
 
   const state = {
     vehicles: [],
@@ -1262,6 +1387,14 @@ table.data-table th, table.data-table td { white-space: nowrap; }
     return { mTotal: mT, eTotal: eT, sTotal: sT, grand: mT + eT + sT };
   }
 
+  function hasTrip(r) { return !!(r.mEndKm || r.eEndKm || r.sEndKm); }
+  function autoNoOrder() { try { return localStorage.getItem('fws_auto_noorder') !== '0'; } catch (e) { return true; } }
+  function specialNote(r) {
+    if (r.sOrderBy || r.sRoute || r.sTime || r.sStartKm || r.sEndKm || r.sStatus === 'write') return '';
+    if (r.sStatus) return r.sStatus;
+    return autoNoOrder() && (r.mEndKm || r.eEndKm) ? 'ልዩ ትእዛዝ የለም' : '';
+  }
+
   function renderLogbook() {
     const mName = ETH_MONTHS[state.month - 1];
     const totalDays = getMonthDays(state.year, state.month);
@@ -1274,8 +1407,15 @@ table.data-table th, table.data-table td { white-space: nowrap; }
       const wdIdx = getWeekdayIndex(state.year, state.month, day);
       const isSun = wdIdx === 6;
       const r = state.rows[day] || {};
-      html += '<tr class="' + (isSun ? 'sunday-row' : 'weekday-row') + '">' +
-        '<td class="sticky-col day-cell"><div>' + ETH_WEEKDAYS[wdIdx] + '</div><div>' + mName + ' ' + day + '</div></td>' +
+      const td = state.today;
+      const isToday = td && td.y === state.year && td.m === state.month && td.d === day;
+      html += '<tr class="' + (isSun ? 'sunday-row' : 'weekday-row') + (isToday ? ' today-row' : '') + '">' +
+        '<td class="sticky-col day-cell"><div>' + ETH_WEEKDAYS[wdIdx] + '</div><div>' + mName + ' ' + day + '</div></td>';
+      if (r.status && !hasTrip(r)) {
+        html += '<td colspan="17" class="note-cell" data-merged="' + day + '"><span class="note-tx">' + esc(r.status) + '</span></td></tr>';
+        continue;
+      }
+      html +=
         '<td><input ' + dis + ' class="log-input" data-day="' + day + '" data-field="mStartTime" type="text" value="' + esc(r.mStartTime) + '"></td>' +
         '<td><input ' + dis + ' class="log-input" data-day="' + day + '" data-field="mStartKm" type="number" min="0" inputmode="decimal" step="0.1" value="' + esc(r.mStartKm) + '"></td>' +
         '<td><input ' + dis + ' class="log-input" data-day="' + day + '" data-field="mEndKm" type="number" min="0" inputmode="decimal" step="0.1" value="' + esc(r.mEndKm) + '"></td>' +
@@ -1285,16 +1425,23 @@ table.data-table th, table.data-table td { white-space: nowrap; }
         '<td><input ' + dis + ' class="log-input" data-day="' + day + '" data-field="eStartKm" type="number" min="0" inputmode="decimal" step="0.1" value="' + esc(r.eStartKm) + '"></td>' +
         '<td><input ' + dis + ' class="log-input" data-day="' + day + '" data-field="eEndKm" type="number" min="0" inputmode="decimal" step="0.1" value="' + esc(r.eEndKm) + '"></td>' +
         '<td><input ' + dis + ' class="log-input" data-day="' + day + '" data-field="eEndTime" type="text" value="' + esc(r.eEndTime) + '"></td>' +
-        '<td class="calc-cell" id="ce-' + day + '"></td>' +
+        '<td class="calc-cell" id="ce-' + day + '"></td>';
+      const note = specialNote(r);
+      html += note ? '<td colspan="6" class="note-cell soft" data-merged="' + day + '" data-kind="s"><span class="note-tx">' + esc(note) + '</span></td>' :
         '<td><input ' + dis + ' class="log-input text-left" data-day="' + day + '" data-field="sOrderBy" type="text" value="' + esc(r.sOrderBy) + '"></td>' +
         '<td><input ' + dis + ' class="log-input text-left" data-day="' + day + '" data-field="sRoute" type="text" value="' + esc(r.sRoute) + '"></td>' +
         '<td><input ' + dis + ' class="log-input" data-day="' + day + '" data-field="sTime" type="text" value="' + esc(r.sTime) + '"></td>' +
         '<td><input ' + dis + ' class="log-input" data-day="' + day + '" data-field="sStartKm" type="number" min="0" inputmode="decimal" step="0.1" value="' + esc(r.sStartKm) + '"></td>' +
         '<td><input ' + dis + ' class="log-input" data-day="' + day + '" data-field="sEndKm" type="number" min="0" inputmode="decimal" step="0.1" value="' + esc(r.sEndKm) + '"></td>' +
-        '<td class="calc-cell" id="cs-' + day + '"></td>' +
+        '<td class="calc-cell" id="cs-' + day + '"></td>';
+      html +=
         '<td class="daily-total-cell" id="cd-' + day + '"></td></tr>';
     }
     $('logTableBody').innerHTML = html;
+    requestAnimationFrame(function () {
+      const c = document.querySelector('.log-scroll thead .th-m-grp');
+      if (c && c.offsetHeight) c.closest('table').style.setProperty('--head1', c.offsetHeight + 'px');
+    });
     recalcLogbook();
   }
 
@@ -1469,6 +1616,8 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
       const p = x.p;
       return (p.code || '').toLowerCase().includes(q) || (p.txId || '').toLowerCase().includes(q) || (p.note || '').toLowerCase().includes(q);
     });
+    $('payTotal').textContent = state.payments.reduce(function (a, p) { return a + (parseNum(p.amount) || 0); }, 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    $('payCount').textContent = state.payments.length + ' ደረሰኝ';
     $('paymentTableBody').innerHTML = list.length ? list.map(function (x) {
       const p = x.p;
       return '<tr><td style="font-weight:700;">' + esc(p.code) + '</td><td style="font-weight:700;color:#065f46;">' + esc(p.amount) + '</td><td>' + esc(p.date) + '</td><td style="font-family:monospace;font-weight:700;">' + esc(p.txId) + '</td><td>' + esc(p.note) + '</td><td><button type="button" class="del-btn" data-del-pay="' + x.i + '">×</button></td></tr>';
@@ -1546,12 +1695,17 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
       const wd = getWeekdayIndex(state.year, state.month, d), isSun = wd === 6, r = state.rows[d] || {};
       const md = calcDiff(r.mStartKm, r.mEndKm).diff, ed = calcDiff(r.eStartKm, r.eEndKm).diff, sd = calcDiff(r.sStartKm, r.sEndKm).diff;
       const hasAny = md !== null || ed !== null || sd !== null, sum = (md || 0) + (ed || 0) + (sd || 0);
+      const note = r.status ? esc(r.status) : '';
+      const dayHead = '<td style="background:' + (isSun ? '#e11d48' : '#f1f5f9') + ';color:' + (isSun ? '#fff' : '#0f172a') + ';font-weight:700;">' + ETH_WEEKDAYS[wd] + '<br>' + mName + ' ' + d + (note && hasAny ? '<br><small>' + note + '</small>' : '') + '</td>';
+      const sNote = specialNote(r);
+      if (note && !hasAny) { rowsHtml += '<tr>' + dayHead + '<td colspan="17" style="background:#e5e7eb;color:#374151;font-weight:700;text-align:center;">' + note + '</td></tr>'; continue; }
       rowsHtml += '<tr style="background:' + (isSun ? '#fff1f2' : '#f8fafc') + ';">' +
-        '<td style="background:' + (isSun ? '#e11d48' : '#f1f5f9') + ';color:' + (isSun ? '#fff' : '#0f172a') + ';font-weight:700;">' + ETH_WEEKDAYS[wd] + '<br>' + mName + ' ' + d + '</td>' +
+        dayHead +
         '<td>' + esc(r.mStartTime) + '</td><td>' + esc(r.mStartKm) + '</td><td>' + esc(r.mEndKm) + '</td><td>' + esc(r.mEndTime) + '</td><td style="font-weight:700;">' + (md !== null ? fmtNum(md) : '') + '</td>' +
         '<td>' + esc(r.eStartTime) + '</td><td>' + esc(r.eStartKm) + '</td><td>' + esc(r.eEndKm) + '</td><td>' + esc(r.eEndTime) + '</td><td style="font-weight:700;">' + (ed !== null ? fmtNum(ed) : '') + '</td>' +
+        (sNote ? '<td colspan="6" style="text-align:center;color:#6b7280;">' + esc(sNote) + '</td>' :
         '<td style="text-align:left;padding-left:2px;">' + esc(r.sOrderBy) + '</td><td style="text-align:left;padding-left:2px;">' + esc(r.sRoute) + '</td>' +
-        '<td>' + esc(r.sTime) + '</td><td>' + esc(r.sStartKm) + '</td><td>' + esc(r.sEndKm) + '</td><td style="font-weight:700;">' + (sd !== null ? fmtNum(sd) : '') + '</td>' +
+        '<td>' + esc(r.sTime) + '</td><td>' + esc(r.sStartKm) + '</td><td>' + esc(r.sEndKm) + '</td><td style="font-weight:700;">' + (sd !== null ? fmtNum(sd) : '') + '</td>') +
         '<td style="background:' + (isSun ? '#ffe4e6' : '#ecfdf5') + ';color:' + (isSun ? '#9f1239' : '#065f46') + ';font-weight:700;">' + (hasAny ? fmtNum(sum) : '') + '</td></tr>';
     }
     return '<section class="print-sheet">' + pBanner('ፌርዌይ ስኩል — የወር መዝገብ', mName + ' ' + state.year + ' ዓ.ም (ከ' + sD + '–' + eD + ')') +
@@ -1770,6 +1924,86 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
       try { localStorage.setItem('fws_theme', t); } catch (e) {}
       themeText();
     });
+    // የቀኑ ሁኔታ፦ ሳጥን ሲነካ ፈጣን ምርጫዎች
+    const qbar = $('quickBar');
+    let qDay = 0;
+    const DAY_OPTS = ['ዕረፍት', 'በዓል', 'እንቅስቃሴ የለም', 'ትምህርት ዝግ ነው', 'መኪናው ጥገና ላይ'];
+    function chip(label, act, val) { return '<button type="button" data-act="' + act + '" data-val="' + esc(val || '') + '">' + label + '</button>'; }
+    function placeBar() {
+      const v = window.visualViewport;
+      const kb = v ? window.innerHeight - v.height - v.offsetTop : 0;
+      qbar.style.bottom = (kb > 80 ? kb + 8 : 76) + 'px';
+    }
+    function openBar(day, special) {
+      if (state.isLocked) { showToast('ወሩ ተቆልፏል!', true); return; }
+      qDay = day;
+      const r = state.rows[day] || {};
+      let h = '';
+      if (special) {
+        h = chip('ልዩ ትእዛዝ የለም', 's', 'ልዩ ትእዛዝ የለም') + chip('ዛሬ አልተንቀሳቀስኩም', 's', 'ዛሬ አልተንቀሳቀስኩም') + chip('ትእዛዝ ጻፍ', 's', 'write');
+      } else if (!hasTrip(r)) {
+        h = DAY_OPTS.map(function (o) { return chip(o, 'd', o); }).join('') + chip('ሌላ…', 'other');
+        const wd = getWeekdayIndex(state.year, state.month, day);
+        if (wd === 5 || wd === 6) h += chip('ሁሉም ቅዳሜ/እሁድ ዕረፍት', 'weekend');
+        if (r.status) h += chip('ኪ.ሜ ጻፍ', 'd', '');
+      }
+      if (!h) { qbar.style.display = 'none'; return; }
+      qbar.innerHTML = '<b>' + ETH_MONTHS[state.month - 1] + ' ' + day + '</b>' + h + chip('✕', 'close');
+      qbar.style.display = 'flex'; qbar.scrollLeft = 0; placeBar();
+    }
+    function setDay(day, text) {
+      const r = state.rows[day] || (state.rows[day] = {});
+      r.status = text;
+      // በራስ የተሞላ መነሻ ኪ.ሜ ወደ ቀጣዩ የሥራ ቀን ይተላለፋል
+      if (text && r.mStartKm && !hasTrip(r)) {
+        for (let n = day + 1; n <= getMonthDays(state.year, state.month); n++) {
+          const x = state.rows[n] || {};
+          if (x.status) continue;
+          if (!x.mStartKm) { x.mStartKm = r.mStartKm; state.rows[n] = x; }
+          break;
+        }
+      }
+    }
+    qbar.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') e.preventDefault(); });
+    qbar.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    qbar.addEventListener('click', function (e) {
+      const b = e.target.closest('button'); if (!b) return;
+      const act = b.getAttribute('data-act');
+      let val = b.getAttribute('data-val');
+      qbar.style.display = 'none';
+      if (act === 'close' || state.isLocked) return;
+      if (document.activeElement) document.activeElement.blur();
+      const r = state.rows[qDay] || (state.rows[qDay] = {});
+      if (act === 's') r.sStatus = val;
+      if (act === 'other') { val = (window.prompt('ምክንያቱን ጻፍ') || '').trim().slice(0, 40); if (!val) return; setDay(qDay, val); }
+      if (act === 'd') setDay(qDay, val);
+      if (act === 'weekend') {
+        for (let d = 1; d <= getMonthDays(state.year, state.month); d++) {
+          const wd = getWeekdayIndex(state.year, state.month, d), x = state.rows[d] || {};
+          if ((wd === 5 || wd === 6) && !x.status && !hasTrip(x)) setDay(d, 'ዕረፍት');
+        }
+      }
+      const sc = document.querySelector('.log-scroll'), top = sc.scrollTop, left = sc.scrollLeft;
+      saveMonth(); renderLogbook(); sc.scrollTop = top; sc.scrollLeft = left;
+    });
+    $('logTableBody').addEventListener('focusin', function (e) {
+      const t = e.target, f = t.getAttribute('data-field'); if (!f) return;
+      const day = parseInt(t.getAttribute('data-day'), 10);
+      if (f.charAt(0) === 's') { if (!t.value) openBar(day, true); else qbar.style.display = 'none'; }
+      else openBar(day, false);
+    });
+    $('logTableBody').addEventListener('input', function () { qbar.style.display = 'none'; });
+    $('logTableBody').addEventListener('click', function (e) {
+      const c = e.target.closest('[data-merged]'); if (!c) return;
+      openBar(parseInt(c.getAttribute('data-merged'), 10), c.getAttribute('data-kind') === 's');
+    });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', placeBar);
+    document.querySelectorAll('.tab-btn').forEach(function (b) { b.addEventListener('click', function () { qbar.style.display = 'none'; }); });
+    $('autoNoOrder').checked = autoNoOrder();
+    $('autoNoOrder').addEventListener('change', function () {
+      try { localStorage.setItem('fws_auto_noorder', this.checked ? '1' : '0'); } catch (e) {}
+      renderLogbook();
+    });
     $('profileToggleBtn').addEventListener('click', function () {
       const open = !$('profilePanel').classList.contains('open');
       $('profilePanel').classList.toggle('open', open);
@@ -1869,7 +2103,7 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
           state.rows[day].eStartKm = t.value;
           const el = document.querySelector('#logTableBody input[data-day="' + day + '"][data-field="eStartKm"]');
           if (el) el.value = t.value;
-        } else if (field === 'eEndKm' && nextDay <= totalDays && (!state.rows[nextDay] || !state.rows[nextDay].mStartKm)) {
+        } else if (field === 'eEndKm' && nextDay <= totalDays && !(state.rows[nextDay] || {}).status && (!state.rows[nextDay] || !state.rows[nextDay].mStartKm)) {
           if (!state.rows[nextDay]) state.rows[nextDay] = {};
           state.rows[nextDay].mStartKm = t.value;
           const el = document.querySelector('#logTableBody input[data-day="' + nextDay + '"][data-field="mStartKm"]');
@@ -2084,7 +2318,7 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
   document.addEventListener('DOMContentLoaded', function () {
     setupPWA();
     const td = todayEthiopian();
-    if (td) { state.year = td.y; state.month = td.m; }
+    if (td) { state.year = td.y; state.month = td.m; state.today = td; }
     initSelectors();
     initVehiclesAndMigrate();
     renderVehicleSelect();
