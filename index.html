@@ -10,7 +10,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ፌርዌይ ስኩል">
-<title>ፌርዌይ ስኩል - የተሽከርካሪ እንቅስቃሴ መመዝገቢያ v6</title>
+<title>ፌርዌይ ስኩል - የተሽከርካሪ እንቅስቃሴ መመዝገቢያ v7</title>
+<script>
+(function(){var t=null;try{t=localStorage.getItem('fws_theme')}catch(e){}
+if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+document.documentElement.setAttribute('data-theme',t)})();
+</script>
 <style>
   /* ==================== RESET & DESIGN TOKENS ==================== */
   *, *::before, *::after { box-sizing: border-box; }
@@ -451,6 +456,45 @@ table.data-table th, table.data-table td { white-space: nowrap; }
     .tabs { max-width: 640px; left: 50%; right: auto; transform: translateX(-50%); border-radius: 18px 18px 0 0; border: 1px solid var(--border); }
   }
 
+  /* ==================== v7 ==================== */
+  @media screen {
+    :root { --blue:#1d4ed8; --sky:#1d4ed8; --indigo:#1d4ed8; --emerald:#1d4ed8; --bg:#f6f7f9; --border:#e5e7eb; }
+    .topbar { border-top:1px solid var(--border); }
+    .mi-ic svg { width:22px; height:22px; display:block; margin:auto; }
+    .tab-btn .tb-ic svg { width:23px; height:23px; display:block; }
+    .tab-btn .tb-ic { filter:none; }
+    .btn-sky,.btn-indigo,.btn-emerald { background:#1d4ed8 !important; border-color:#1d4ed8 !important; color:#fff !important; }
+    #syncDot i { width:11px; height:11px; border-radius:50%; background:#94a3b8; }
+    #syncDot[data-state="ok"] i { background:#22c55e; }
+    #syncDot[data-state="busy"] i { background:#f59e0b; }
+    #syncDot[data-state="err"] i { background:#ef4444; }
+
+    :root[data-theme="dark"] { color-scheme:dark; --bg:#0b1120; --surface:#151e32; --surface-soft:#1b2640; --border:#2a3654; --border-dark:#475569; --text:#e8edf7; --text-muted:#9fadc6; --rose-soft:#3a1623; --rose-mid:#4c1d2e; }
+    [data-theme="dark"] :is(.topbar,.card,.table-card,.table-toolbar,.kpi-card:not(.emerald),.tabs,.menu-sheet,.modal-box) { background:var(--surface) !important; border-color:var(--border) !important; color:var(--text); }
+    [data-theme="dark"] :is(input,select,textarea,.icon-btn,.nav-btn,.btn-outline) { background-color:var(--surface-soft) !important; color:var(--text) !important; border-color:var(--border) !important; }
+    [data-theme="dark"] :is(table th, table td) { background-color:var(--surface) !important; color:var(--text) !important; border-color:var(--border) !important; }
+    [data-theme="dark"] table th { background-color:var(--surface-soft) !important; }
+    [data-theme="dark"] :is(h1,h2,h3,h4,label,.kpi-val,.menu-title,.menu-item:not(.danger,.muted)) { color:var(--text) !important; }
+    [data-theme="dark"] .menu-item.danger { color:#fb7185; }
+    [data-theme="dark"] :is(.link-btn,.tab-btn.active) { color:#93c5fd; }
+    [data-theme="dark"] .tab-btn.active { background:#1e2d52; }
+    [data-theme="dark"] [style*="background:#f"] { background:var(--surface-soft) !important; color:var(--text) !important; }
+    [data-theme="dark"] .calc-error { background:#4c1d2e !important; }
+  }
+
+  @media screen {
+    nav.tabs { grid-template-columns:repeat(4,minmax(0,1fr)) !important; }
+    @media (max-width:640px) { .kpi-grid .kpi-card:last-child { grid-column:1 / -1; } }
+    [data-theme="dark"] .table-toolbar label { background:transparent !important; }
+  }
+
+  #splash { position:fixed; inset:0; z-index:100000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:#0f172a; color:#fff; animation:splashOut .4s ease 1.8s forwards; }
+  #splash img { width:112px; height:112px; }
+  #splash strong { font-size:1.4rem; }
+  #splash span { position:absolute; bottom:calc(32px + env(safe-area-inset-bottom)); color:#fbbf24; font-size:.95rem; letter-spacing:.3px; }
+  @keyframes splashOut { to { opacity:0; visibility:hidden; } }
+  @media print { #splash { display:none !important; } }
+
   /* ==================== PRINT / PDF ==================== */
   @media print {
     @page { size: A4 landscape; margin: 7mm 8mm; }
@@ -472,6 +516,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><img src="./icon-192.png" alt=""><strong>ፌርዌይ ስኩል</strong><span>Designed by Yonas</span></div>
 
 <!-- ==================== PIN LOCK OVERLAY ==================== -->
 <div id="pinOverlay" role="dialog" aria-modal="true" aria-label="PIN Lock">
@@ -479,7 +524,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
     <div style="width:48px;height:48px;margin:0 auto;border-radius:14px;background:#eff6ff;display:flex;align-items:center;justify-content:center;">
       <svg width="24" height="24" fill="none" stroke="#1e3a8a" stroke-width="2.2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
     </div>
-    <h2>ፌርዌይ ስኩል v6 ተቆልፏል</h2>
+    <h2>ፌርዌይ ስኩል v7 ተቆልፏል</h2>
     <p>መተግበሪያውን ለመክፈት ባለ 4-ዲጂት PIN ያስገቡ</p>
     <div class="pin-dots" id="pinDots">
       <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
@@ -514,12 +559,13 @@ table.data-table th, table.data-table td { white-space: nowrap; }
           </svg>
         </div>
         <div class="brand-text">
-          <h1>ፌርዌይ ስኩል <span class="v-badge">v6</span></h1>
+          <h1>ፌርዌይ ስኩል <span class="v-badge">v7</span></h1>
           <p><span class="offline-dot"></span><span id="offlineLabel">Offline Ready</span></p>
         </div>
       </div>
       <div class="topbar-actions">
         <button id="smartPrintBtn" type="button" class="btn btn-amber">PDF / ህትመት</button>
+        <button id="syncDot" type="button" class="icon-btn" data-state="off" aria-label="የማመሳሰል ሁኔታ"><i></i></button>
         <button id="menuBtn" type="button" class="icon-btn" aria-label="ሜኑ" aria-expanded="false">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="12" cy="19" r="2"></circle></svg>
         </button>
@@ -558,22 +604,23 @@ table.data-table th, table.data-table td { white-space: nowrap; }
   <div id="menuBackdrop" class="menu-backdrop"></div>
   <div id="menuSheet" class="menu-sheet" role="menu" aria-hidden="true">
     <div class="menu-title">ምናሌ</div>
-    <button id="installAppBtn" type="button" class="menu-item"><span class="mi-ic">📲</span><span>ስልክ ላይ ጫን (Install)</span></button>
-    <button id="pinSettingsBtn" type="button" class="menu-item"><span class="mi-ic">🔒</span><span>PIN ቁልፍ</span></button>
-    <button id="backupBtn" type="button" class="menu-item"><span class="mi-ic">💾</span><span>Backup አውርድ</span></button>
-    <button id="restoreBtn" type="button" class="menu-item"><span class="mi-ic">📂</span><span>Restore (መልስ)</span></button>
+    <button id="installAppBtn" type="button" class="menu-item"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10v20H7zM12 7v8M9 12l3 3 3-3"/></svg></span><span>ስልክ ላይ ጫን (Install)</span></button>
+    <button id="themeBtn" type="button" class="menu-item"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.500 10.500z"/></svg></span><span id="themeLabel">ዳርክ ሞድ</span></button>
+    <button id="pinSettingsBtn" type="button" class="menu-item"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 018 0v4"/></svg></span><span>PIN ቁልፍ</span></button>
+    <button id="backupBtn" type="button" class="menu-item"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></span><span>Backup አውርድ</span></button>
+    <button id="restoreBtn" type="button" class="menu-item"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg></span><span>Restore (መልስ)</span></button>
     <input id="restoreFileInput" type="file" accept=".json,application/json" style="display:none;">
     <div class="menu-sep"></div>
-    <button id="clearMonthBtn" type="button" class="menu-item danger"><span class="mi-ic">🗑️</span><span>የወሩን መረጃ አጽዳ</span></button>
-    <button id="menuCloseBtn" type="button" class="menu-item muted"><span class="mi-ic">✕</span><span>ዝጋ</span></button>
+    <button id="clearMonthBtn" type="button" class="menu-item danger"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg></span><span>የወሩን መረጃ አጽዳ</span></button>
+    <button id="menuCloseBtn" type="button" class="menu-item muted"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>ዝጋ</span></button>
   </div>
 
   <!-- ==================== BOTTOM TABS (v6) ==================== -->
   <nav class="tabs" role="tablist">
-    <button type="button" class="tab-btn active" data-tab="logbook"><span class="tb-ic">📒</span><span class="tb-tx">መዝገብ</span></button>
-    <button type="button" class="tab-btn" data-tab="fuel"><span class="tb-ic">⛽</span><span class="tb-tx">ነዳጅና ጥገና</span></button>
-    <button type="button" class="tab-btn" data-tab="payments"><span class="tb-ic">💳</span><span class="tb-tx">ክፍያ</span></button>
-    <button type="button" class="tab-btn" data-tab="dashboard"><span class="tb-ic">📊</span><span class="tb-tx">ማጠቃለያ</span></button>
+    <button type="button" class="tab-btn active" data-tab="logbook"><span class="tb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18H6zM6 3v18M10 8h5M10 12h5"/></svg></span><span class="tb-tx">መዝገብ</span></button>
+    <button type="button" class="tab-btn" data-tab="fuel"><span class="tb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4h10v17M3 21h12M4 10h10M14 8h3l2 3v6a1.5 1.5 0 01-3 0v-3h-2"/></svg></span><span class="tb-tx">ነዳጅና ጥገና</span></button>
+    <button type="button" class="tab-btn" data-tab="payments"><span class="tb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg></span><span class="tb-tx">ክፍያ</span></button>
+    <button type="button" class="tab-btn" data-tab="dashboard"><span class="tb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg></span><span class="tb-tx">ማጠቃለያ</span></button>
   </nav>
 
   <!-- ==================== TAB 1: LOGBOOK ==================== -->
@@ -1054,7 +1101,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
   const KEY_PIN_HASH = V2_PREFIX + 'pin_hash';
   const KEY_LAST_BACKUP = V2_PREFIX + 'last_backup';
   const KEY_BACKUP_SNOOZE = V2_PREFIX + 'backup_snooze';
-  const APP_VERSION = 'v6';
+  const APP_VERSION = 'v7';
 
   const state = {
     vehicles: [],
@@ -1714,6 +1761,14 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
     // ማንኛውም የሜኑ ንጥል ሲጫን ሜኑው ይዘጋል (ድርጊቱ ራሱ በሌላ አድማጭ ይፈጸማል)
     document.querySelectorAll('#menuSheet .menu-item').forEach(function (b) {
       if (b.id !== 'menuCloseBtn') b.addEventListener('click', function () { setTimeout(function () { setMenu(false); }, 30); });
+    });
+    function themeText() { $('themeLabel').textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? 'ቀላል ገጽታ' : 'ዳርክ ሞድ'; }
+    themeText();
+    $('themeBtn').addEventListener('click', function () {
+      const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+      try { localStorage.setItem('fws_theme', t); } catch (e) {}
+      themeText();
     });
     $('profileToggleBtn').addEventListener('click', function () {
       const open = !$('profilePanel').classList.contains('open');
