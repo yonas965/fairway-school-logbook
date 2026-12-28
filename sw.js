@@ -1,6 +1,6 @@
 /* Fairway School Logbook - Service Worker
    ስሪት ሲቀይሩ VERSION ን ከ index.html ውስጥ ካለው APP_VERSION ጋር እኩል ያድርጉ። */
-const VERSION = 'v17';
+const VERSION = 'v19';
 const CACHE = 'fws-logbook-' + VERSION;
 const FILES = [
   './',
@@ -12,7 +12,8 @@ const FILES = [
   './logo.png',
   './sync.js',
   './ui.js',
-  './extras.js'
+  './extras.js',
+  './fx.js'
 ];
 
 self.addEventListener('install', function (event) {
