@@ -105,7 +105,7 @@
     Object.keys(remote).forEach(k => {
       const edited = k in base && now[k] !== base[k];
       // ገና ያልተመሳሰለ የስልኩ መረጃ ከመተካቱ በፊት ቅጂው ይቀመጣል
-      if (!(k in base) && k in now && now[k] !== remote[k]) localStorage.setItem('fws_prev_' + k, now[k]);
+      if (!(k in base) && k in now && now[k] !== remote[k]) { localStorage.setItem('fws_prev_' + k, now[k]); localStorage.setItem('fws_prevts_' + k, String(Date.now())); }
       if (!edited) { if (now[k] !== remote[k]) { localStorage.setItem(k, remote[k]); changed = true; } base[k] = remote[k]; }
     });
     Object.keys(base).forEach(k => {
@@ -144,6 +144,30 @@
     pull().then(() => status('☁️ ተገናኝቷል'))
       .catch(e => { status('⚠️ አልተገናኘም: ' + (e.code || e.message)); retry = setTimeout(start, 15000); });
   }
+
+  // PIN ሲረሳ፦ የክላውድ መለያውን ኢሜይልና የይለፍ ቃል ያረጋግጣል (ዳታውን አይነካም)
+  window.fwsVerifyAccount = function (email, pass) {
+    if (!navigator.onLine) return Promise.reject(new Error(L('ኢንተርኔት ያስፈልጋል', 'Internet is required')));
+    const cur = auth.currentUser;
+    if (cur && cur.email && cur.email.toLowerCase() !== String(email).toLowerCase()) {
+      return Promise.reject(new Error(L('ይህ ኢሜይል ከገባው መለያ ጋር አይመሳሰልም', 'This email does not match the signed-in account')));
+    }
+    const cred = firebase.auth.EmailAuthProvider.credential(email, pass);
+    const p = cur ? cur.reauthenticateWithCredential(cred) : auth.signInWithEmailAndPassword(email, pass);
+    return p.then(() => true).catch(err => { throw new Error(errText(err.code)); });
+  };
+
+  // ከ14 ቀን በላይ የቆዩ የጥንቃቄ ቅጂዎችን ያጸዳል
+  (function () {
+    try {
+      const lim = Date.now() - 14 * 86400000, del = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf('fws_prevts_') === 0 && +localStorage.getItem(k) < lim) del.push(k);
+      }
+      del.forEach(k => { localStorage.removeItem(k); localStorage.removeItem('fws_prev_' + k.slice(11)); });
+    } catch (e) {}
+  })();
 
   auth.onAuthStateChanged(u => {
     ready = false;
