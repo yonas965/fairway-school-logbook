@@ -1,0 +1,271 @@
+/* Fairway School Logbook - fx.js (v19)
+   ልዩ ግራፊክስ፦ የሚንቀሳቀስ ከዋክብት/ኦሮራ ዳራ · መስታወት (glass) ካርዶች · 3D ዘንበል ማለት ·
+   የሚሮጥ አውቶቡስ ከመንገድ ጋር · ኮንፌቲ · ብርሃን የሚያበራ ታብ ባር ·
+   ይህ ፋይል ብቻውን ነው፤ ችግር ካለ index.html ውስጥ ያለውን <script src="./fx.js"> መስመር ማጥፋት በቂ ነው። */
+(function () {
+  'use strict';
+  var REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var isDark = function () { return document.documentElement.getAttribute('data-theme') === 'dark'; };
+
+  /* ================= 1. CSS ================= */
+  var css = document.createElement('style');
+  css.id = 'fxCss';
+  css.textContent = `
+  :root{--fx-glass:rgba(255,255,255,.62);--fx-glass-b:rgba(255,255,255,.75);--fx-sh:0 10px 34px rgba(30,58,138,.14),0 2px 6px rgba(15,23,42,.06)}
+  [data-theme="dark"]{--fx-glass:rgba(18,26,48,.58);--fx-glass-b:rgba(120,150,255,.22);--fx-sh:0 12px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+
+  /* ዳራ ሸራ */
+  #fxBg{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+  html,body{background:transparent!important}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+    radial-gradient(1200px 700px at 12% -10%,#dbeafe 0,transparent 60%),
+    radial-gradient(900px 600px at 100% 10%,#ede9fe 0,transparent 55%),
+    radial-gradient(900px 700px at 50% 120%,#cffafe 0,transparent 60%),#f4f6fb}
+  [data-theme="dark"] body::before{background:
+    radial-gradient(1100px 700px at 10% -10%,#1e2a6b 0,transparent 60%),
+    radial-gradient(900px 600px at 100% 15%,#3b1d7a 0,transparent 55%),
+    radial-gradient(900px 700px at 50% 120%,#083a4f 0,transparent 60%),#050816}
+
+  /* መስታወት ካርዶች */
+  .card,.table-card,.kpi-card,.alert-card,.modal-box,.pin-card{
+    background:var(--fx-glass)!important;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+    border:1px solid var(--fx-glass-b)!important;box-shadow:var(--fx-sh)!important}
+  .card,.kpi-card,.alert-card{position:relative}
+  .card::after,.kpi-card::after,.alert-card::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+    background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);background-size:250% 100%;background-position:150% 0;transition:background-position .9s}
+  .card:hover::after,.kpi-card:hover::after{background-position:-50% 0}
+  .kpi-card.emerald{background:linear-gradient(135deg,rgba(4,120,87,.92),rgba(6,95,70,.92))!important}
+  [data-theme="dark"] .table-card,[data-theme="dark"] .card{color:#e5edff}
+
+  /* 3D ዘንበል */
+  .fx-tilt{transform-style:preserve-3d;transition:transform .25s ease,box-shadow .25s}
+  .fx-tilt.is-tilt{transition:none}
+
+  /* ከፍተኛ ባር */
+  .topbar{position:relative;overflow:hidden!important;border:0!important;border-radius:26px!important;
+    box-shadow:0 18px 50px rgba(79,70,229,.35),0 0 0 1px rgba(255,255,255,.12) inset!important}
+  .topbar h1,.topbar p,.topbar label,.topbar .link-btn{color:#fff!important}
+  .topbar select{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:12px;backdrop-filter:blur(8px)}
+  .topbar select option{color:#0f172a}
+  .topbar .icon-btn,.topbar .nav-btn,.topbar .btn-mini{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important;backdrop-filter:blur(8px)}
+  .topbar::before{content:"";position:absolute;inset:-40%;z-index:0;pointer-events:none;
+    background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,255,255,.14) 80%,transparent 90%);animation:fxSpin 9s linear infinite}
+  .topbar>*{position:relative;z-index:1}
+  @keyframes fxSpin{to{transform:rotate(360deg)}}
+
+  /* ታብ ባር */
+  .tab-btn{transition:transform .25s cubic-bezier(.2,.9,.3,1.4),box-shadow .3s,background .3s!important}
+  .tab-btn.active{transform:translateY(-6px) scale(1.06);box-shadow:0 0 0 3px rgba(251,191,36,.55),0 14px 28px rgba(79,70,229,.45)!important;animation:fxPulse 2.4s ease-in-out infinite}
+  @keyframes fxPulse{50%{box-shadow:0 0 0 6px rgba(251,191,36,.18),0 14px 34px rgba(124,58,237,.55)}}
+
+  /* ተሰልፎ መግባት */
+  .fx-in{opacity:0;transform:translateY(26px) scale(.97);filter:blur(6px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1),filter .7s}
+  .fx-in.fx-show{opacity:1;transform:none;filter:none}
+
+  /* ሪፕል */
+  .fx-ripple{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.55);transform:scale(0);animation:fxRip .65s ease-out forwards}
+  @keyframes fxRip{to{transform:scale(1);opacity:0}}
+  button,.btn,.tab-btn,.icon-btn{position:relative;overflow:hidden}
+
+  /* መንገድና አውቶቡስ */
+  #fxRoad{position:relative;height:74px;margin:10px 0 4px;border-radius:22px;overflow:hidden;
+    background:linear-gradient(180deg,#1e3a8a 0,#6d28d9 55%,#f59e0b 100%);box-shadow:var(--fx-sh)}
+  #fxRoad .sun{position:absolute;right:26px;top:10px;width:34px;height:34px;border-radius:50%;background:#fde68a;box-shadow:0 0 30px 10px rgba(253,224,71,.6);animation:fxSun 5s ease-in-out infinite}
+  @keyframes fxSun{50%{transform:scale(1.12)}}
+  #fxRoad .hills{position:absolute;left:0;right:0;bottom:16px;height:30px;opacity:.9;
+    background:radial-gradient(40px 26px at 20px 30px,#0f172a 98%,transparent) 0 0/80px 30px repeat-x,radial-gradient(60px 20px at 50px 30px,#1e1b4b 98%,transparent) 0 0/110px 30px repeat-x;animation:fxHills 14s linear infinite}
+  @keyframes fxHills{to{background-position:-160px 0,-220px 0}}
+  #fxRoad .road{position:absolute;left:0;right:0;bottom:0;height:18px;background:#0f172a}
+  #fxRoad .road::before{content:"";position:absolute;left:0;right:0;top:7px;height:3px;
+    background:repeating-linear-gradient(90deg,#fbbf24 0 22px,transparent 22px 44px);animation:fxLane 1s linear infinite}
+  @keyframes fxLane{to{background-position:-44px 0}}
+  #fxBus{position:absolute;bottom:10px;left:-90px;width:78px;height:40px;animation:fxDrive 9s linear infinite}
+  @keyframes fxDrive{to{left:calc(100% + 20px)}}
+  #fxBus .bounce{animation:fxBounce .5s ease-in-out infinite}
+  @keyframes fxBounce{50%{transform:translateY(-1.5px)}}
+  #fxBus .wheel{transform-box:fill-box;transform-origin:center;animation:fxWheel .5s linear infinite}
+  @keyframes fxWheel{to{transform:rotate(360deg)}}
+  #fxRoad .cap{position:absolute;left:14px;top:10px;color:#fff;font-weight:800;font-size:.95rem;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  #fxRoad .cap small{display:block;font-weight:600;color:#fde68a;font-size:.72rem}
+
+  /* FAB እና ኮንፌቲ */
+  #fabBtn{background:linear-gradient(135deg,#f59e0b,#e11d48,#7c3aed)!important;background-size:200% 200%!important;animation:fxFab 5s ease infinite!important;box-shadow:0 12px 30px rgba(225,29,72,.45)!important}
+  @keyframes fxFab{50%{background-position:100% 50%}}
+  #fxConfetti{position:fixed;inset:0;z-index:99999;pointer-events:none}
+
+  body:has(#pinOverlay.open) #fabBtn,body:has(#pinOverlay.open) #fabMenu{display:none!important}
+  .tab-btn #badgeDue{top:2px;right:2px}
+
+  /* KPI ቁጥር */
+  .kpi-val{background:linear-gradient(90deg,#2563eb,#7c3aed);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-size:1.35rem!important}
+  .kpi-card.emerald .kpi-val{background:none;-webkit-text-fill-color:#fff}
+  [data-theme="dark"] .kpi-val{background:linear-gradient(90deg,#93c5fd,#c4b5fd);-webkit-background-clip:text;background-clip:text}
+
+  /* ሠንጠረዥ ረድፍ */
+  tbody tr{transition:background .2s,transform .2s}
+  tbody tr:hover{background:rgba(99,102,241,.08)!important}
+  .today-row{box-shadow:inset 4px 0 0 #f59e0b,0 0 0 1px rgba(245,158,11,.4)!important;animation:fxToday 2.4s ease-in-out infinite}
+  @keyframes fxToday{50%{background:rgba(251,191,36,.16)}}
+
+  /* ማሸብለያ */
+  ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:linear-gradient(#60a5fa,#a78bfa);border-radius:9px}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fx-in{opacity:1;transform:none;filter:none}#fxBg{display:none}}
+  @media print{#fxBg,#fxRoad,#fxConfetti{display:none!important}body::before{display:none}.card,.table-card{backdrop-filter:none!important;background:#fff!important;box-shadow:none!important}}
+  `;
+  document.head.appendChild(css);
+
+  /* ================= 2. ሕያው ዳራ፦ ከዋክብት + ተንሳፋፊ ብርሃን + ኮሜት ================= */
+  function startBackground() {
+    if (REDUCE || $('#fxBg')) return;
+    var c = document.createElement('canvas'); c.id = 'fxBg'; document.body.prepend(c);
+    var g = c.getContext('2d'), W, H, dpr = Math.min(window.devicePixelRatio || 1, 2), stars = [], orbs = [], comets = [];
+    function size() {
+      W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(Math.min(110, W * H / 9000)); stars = [];
+      for (var i = 0; i < n; i++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + .3, p: Math.random() * 6.28, s: Math.random() * .02 + .008, z: Math.random() * .6 + .2 });
+      orbs = [
+        { x: W * .15, y: H * .2, r: 220, c: [96, 165, 250], ph: 0 },
+        { x: W * .85, y: H * .35, r: 260, c: [167, 139, 250], ph: 2 },
+        { x: W * .5, y: H * .9, r: 280, c: [34, 211, 238], ph: 4 }
+      ];
+    }
+    size(); addEventListener('resize', size);
+    var scrollY = 0; addEventListener('scroll', function () { scrollY = window.scrollY || 0; }, { passive: true });
+    var last = 0;
+    function frame(t) {
+      requestAnimationFrame(frame);
+      if (document.hidden || t - last < 33) return; last = t;
+      var dk = isDark();
+      g.clearRect(0, 0, W, H);
+      orbs.forEach(function (o) {
+        var ox = Math.sin(t / 5200 + o.ph) * 60, oy = Math.cos(t / 6100 + o.ph) * 50;
+        var gr = g.createRadialGradient(o.x + ox, o.y + oy, 0, o.x + ox, o.y + oy, o.r);
+        var a = dk ? .22 : .16; gr.addColorStop(0, 'rgba(' + o.c.join(',') + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + o.c.join(',') + ',0)');
+        g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      });
+      stars.forEach(function (s) {
+        var tw = .45 + .55 * Math.sin(t * s.s + s.p), yy = (s.y - scrollY * s.z * .25) % H; if (yy < 0) yy += H;
+        g.beginPath(); g.arc(s.x, yy, s.r, 0, 6.283);
+        g.fillStyle = dk ? 'rgba(255,255,255,' + (tw * .9) + ')' : 'rgba(99,102,241,' + (tw * .38) + ')'; g.fill();
+      });
+      if (Math.random() < .006 && comets.length < 2) comets.push({ x: Math.random() * W * .7, y: Math.random() * H * .35, vx: 7 + Math.random() * 4, vy: 3 + Math.random() * 2, l: 1 });
+      comets = comets.filter(function (m) {
+        m.x += m.vx; m.y += m.vy; m.l -= .018;
+        var gr = g.createLinearGradient(m.x, m.y, m.x - m.vx * 9, m.y - m.vy * 9);
+        gr.addColorStop(0, 'rgba(' + (dk ? '255,255,255' : '124,58,237') + ',' + m.l + ')'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.strokeStyle = gr; g.lineWidth = 2; g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(m.x - m.vx * 9, m.y - m.vy * 9); g.stroke();
+        return m.l > 0;
+      });
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ================= 3. ሮጪ አውቶቡስ ከመንገድ ጋር ================= */
+  function busSvg() {
+    return '<svg viewBox="0 0 78 40" width="78" height="40"><g class="bounce">' +
+      '<rect x="2" y="6" width="68" height="25" rx="7" fill="#fbbf24" stroke="#b45309" stroke-width="1.2"/>' +
+      '<rect x="8" y="10" width="11" height="9" rx="2" fill="#bae6fd"/><rect x="22" y="10" width="11" height="9" rx="2" fill="#bae6fd"/>' +
+      '<rect x="36" y="10" width="11" height="9" rx="2" fill="#bae6fd"/><rect x="50" y="10" width="11" height="9" rx="2" fill="#bae6fd"/>' +
+      '<rect x="62" y="9" width="9" height="13" rx="2" fill="#7dd3fc"/><rect x="2" y="21" width="68" height="3" fill="#0f172a" opacity=".75"/>' +
+      '<rect x="70" y="22" width="6" height="5" rx="2" fill="#fde047"/><circle cx="76" cy="24" r="1.4" fill="#fff"/>' +
+      '<rect x="10" y="3" width="52" height="3" rx="1.5" fill="#0f172a" opacity=".75"/>' +
+      '<g class="wheel"><circle cx="18" cy="32" r="6" fill="#0f172a"/><circle cx="18" cy="32" r="2.4" fill="#cbd5e1"/><path d="M18 27v10M13 32h10" stroke="#64748b" stroke-width="1"/></g>' +
+      '<g class="wheel"><circle cx="54" cy="32" r="6" fill="#0f172a"/><circle cx="54" cy="32" r="2.4" fill="#cbd5e1"/><path d="M54 27v10M49 32h10" stroke="#64748b" stroke-width="1"/></g></g></svg>';
+  }
+  function addRoad() {
+    if ($('#fxRoad')) return;
+    var host = $('.topbar'); if (!host) return;
+    var en = false; try { en = localStorage.getItem('fws_lang') === 'en'; } catch (e) {}
+    var r = document.createElement('div'); r.id = 'fxRoad';
+    r.innerHTML = '<div class="sun"></div><div class="hills"></div><div class="cap">' + (en ? 'Fairway School' : 'ፌርዌይ ስኩል') + '<small>' + (en ? 'Safe trips every day' : 'በየቀኑ ደህንነቱ የተጠበቀ ጉዞ') + '</small></div><div class="road"></div><div id="fxBus">' + busSvg() + '</div>';
+    host.after(r);
+  }
+
+  /* ================= 5. 3D ዘንበል (ስልክ ንክኪና መዳፊት) ================= */
+  function tiltable() {
+    if (REDUCE) return;
+    $$('.kpi-card,.alert-card,.chart-card').forEach(function (el) {
+      if (el.dataset.fxTilt) return; el.dataset.fxTilt = '1'; el.classList.add('fx-tilt');
+      function move(e) {
+        var p = e.touches ? e.touches[0] : e, b = el.getBoundingClientRect();
+        var x = (p.clientX - b.left) / b.width - .5, y = (p.clientY - b.top) / b.height - .5;
+        el.classList.add('is-tilt'); el.style.transform = 'perspective(700px) rotateX(' + (-y * 9).toFixed(2) + 'deg) rotateY(' + (x * 11).toFixed(2) + 'deg) scale(1.015)';
+      }
+      function reset() { el.classList.remove('is-tilt'); el.style.transform = ''; }
+      el.addEventListener('pointermove', move); el.addEventListener('pointerleave', reset); el.addEventListener('pointerup', reset); el.addEventListener('touchend', reset);
+    });
+  }
+
+  /* ================= 6. ሲታዩ ተሰልፈው ይገባሉ ================= */
+  var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { var d = +e.target.dataset.fxD || 0; setTimeout(function () { e.target.classList.add('fx-show'); }, d); io.unobserve(e.target); } });
+  }, { threshold: .08 }) : null;
+  function reveal() {
+    if (!io) return;
+    $$('.tab-panel.active .card,.tab-panel.active .kpi-card,.tab-panel.active .table-card,.alert-card').forEach(function (el, i) {
+      if (el.dataset.fxSeen) return; el.dataset.fxSeen = '1'; el.dataset.fxD = String(Math.min(i, 8) * 70); el.classList.add('fx-in'); io.observe(el);
+    });
+  }
+
+  /* ================= 7. ሪፕል ================= */
+  document.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest && e.target.closest('button,.btn,.tab-btn,.icon-btn'); if (!b || REDUCE) return;
+    var r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2, sp = document.createElement('span');
+    sp.className = 'fx-ripple'; sp.style.cssText = 'width:' + s + 'px;height:' + s + 'px;left:' + (e.clientX - r.left - s / 2) + 'px;top:' + (e.clientY - r.top - s / 2) + 'px';
+    b.appendChild(sp); setTimeout(function () { sp.remove(); }, 700);
+  }, { passive: true });
+
+  /* ================= 8. ኮንፌቲ (ሲቀመጥ ደስታ) ================= */
+  window.fxCelebrate = function () {
+    if (REDUCE) return;
+    var c = $('#fxConfetti') || (function () { var k = document.createElement('canvas'); k.id = 'fxConfetti'; document.body.appendChild(k); return k; })();
+    var dpr = window.devicePixelRatio || 1, W = c.width = innerWidth * dpr, H = c.height = innerHeight * dpr, g = c.getContext('2d'), P = [], col = ['#fbbf24', '#60a5fa', '#a78bfa', '#34d399', '#fb7185', '#fff'];
+    for (var i = 0; i < 110; i++) P.push({ x: W / 2 + (Math.random() - .5) * W * .3, y: H * .75, vx: (Math.random() - .5) * 16 * dpr, vy: -(Math.random() * 18 + 8) * dpr, s: (Math.random() * 7 + 4) * dpr, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: col[i % col.length] });
+    var t0 = performance.now();
+    (function f(now) {
+      g.clearRect(0, 0, W, H);
+      P.forEach(function (p) { p.vy += .55 * dpr; p.x += p.vx; p.y += p.vy; p.r += p.vr; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore(); });
+      if (now - t0 < 2200) requestAnimationFrame(f); else g.clearRect(0, 0, W, H);
+    })(t0);
+  };
+  var tEl = document.getElementById('toast');
+  if (tEl) new MutationObserver(function () {
+    var t = tEl.textContent || ''; if (tEl.className.indexOf('error') < 0 && tEl.className.indexOf('show') >= 0 && /ተቀምጧል|ተመዝግቧል|ተመልሷል|ተቆልፏል|Saved|saved/.test(t)) window.fxCelebrate();
+  }).observe(tEl, { attributes: true, attributeFilter: ['class'] });
+
+  /* ================= ሎጎ፦ አንጸባራቂ የፑል ኳስ ================= */
+  var ballCss = document.createElement('style');
+  ballCss.textContent = `
+  .fx-ball{position:relative;display:inline-block;flex:none;line-height:0;border-radius:50%;perspective:500px;
+    filter:drop-shadow(0 10px 10px rgba(0,0,0,.45));transition:transform .25s}
+  .fx-ball::before{content:"";position:absolute;inset:0;z-index:2;border-radius:50%;pointer-events:none;
+    background:
+      radial-gradient(ellipse 34% 22% at 32% 18%,rgba(255,255,255,.95),rgba(255,255,255,.35) 55%,transparent 72%),
+      radial-gradient(circle at 72% 82%,rgba(255,255,255,.35),transparent 18%),
+      radial-gradient(circle at 36% 30%,transparent 45%,rgba(2,6,23,.22) 70%,rgba(2,6,23,.62) 100%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+  .fx-ball::after{content:"";position:absolute;inset:0;z-index:3;border-radius:50%;pointer-events:none;
+    background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%) 160% 0/260% 100% no-repeat;
+    animation:fxShine 4.5s ease-in-out infinite}
+  @keyframes fxShine{0%,55%{background-position:160% 0}85%,100%{background-position:-60% 0}}
+  .fx-ball:active{transform:rotateX(16deg) rotateY(-18deg) scale(1.1)}
+  @media print{.fx-ball{filter:none}.fx-ball::before,.fx-ball::after{display:none}}`;
+  document.head.appendChild(ballCss);
+  function ballLogos() {
+    $$('.brand-logo img, #splash img, #fwsLogin img').forEach(function (img) {
+      if (img.parentElement.classList.contains('fx-ball')) return;
+      var w = document.createElement('span'); w.className = 'fx-ball';
+      img.parentNode.insertBefore(w, img); w.appendChild(img);
+    });
+  }
+
+  /* ================= 9. መጀመር ================= */
+  function init() {
+    ballLogos(); startBackground(); addRoad(); tiltable(); reveal();
+    $$('.tab-btn').forEach(function (b) { b.addEventListener('click', function () { setTimeout(function () { reveal(); tiltable(); }, 80); }); });
+    new MutationObserver(function () { ballLogos(); tiltable(); reveal(); }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
