@@ -1,4 +1,4 @@
-/* Fairway School Logbook - extras.js (v16)
+/* Fairway School Logbook - extras.js (v17)
    ዳሽቦርድ ግራፎች · ማንቂያዎች · ፈጣን ምዝገባ (+) · እንግሊዝኛ ትርጉም */
 (function () {
   'use strict';
@@ -236,7 +236,7 @@
   function startI18n() {
     if (!EN) return;
     document.documentElement.lang = 'en';
-    document.title = 'Fairway School - Vehicle Logbook v16';
+    document.title = 'Fairway School - Vehicle Logbook v17';
     trExtra(document.body);
     new MutationObserver(function (list) { list.forEach(function (m) { m.type === 'characterData' ? trExtra(m.target) : m.addedNodes.forEach(trExtra); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
