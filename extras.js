@@ -1,4 +1,4 @@
-/* Fairway School Logbook - extras.js (v17)
+/* Fairway School Logbook - extras.js (v18)
    ዳሽቦርድ ግራፎች · ማንቂያዎች · ፈጣን ምዝገባ (+) · እንግሊዝኛ ትርጉም */
 (function () {
   'use strict';
@@ -188,7 +188,7 @@
     m.onclick = function (e) { if (e.target === m) m.remove(); };
     $('#qaCancel').onclick = function () { m.remove(); };
     if (kind === 'fuel') { var upd = function () { $('#qaTot').textContent = (num($('#qaL').value) * num($('#qaPr').value)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + T('ብር', 'birr'); }; $('#qaL').oninput = upd; $('#qaPr').oninput = upd; }
-    $('#qaSave').onclick = function () { if (saveQuick(kind, td, dateTxt)) { m.remove(); setTimeout(function () { location.reload(); }, 700); } };
+    $('#qaSave').onclick = function () { if (saveQuick(kind, td, dateTxt)) { m.remove(); setTimeout(function () { location.reload(); }, 1400); } };
   }
   function saveQuick(kind, td, dateTxt) {
     var pad2 = pad;
@@ -236,7 +236,7 @@
   function startI18n() {
     if (!EN) return;
     document.documentElement.lang = 'en';
-    document.title = 'Fairway School - Vehicle Logbook v17';
+    document.title = 'Fairway School - Vehicle Logbook v18';
     trExtra(document.body);
     new MutationObserver(function (list) { list.forEach(function (m) { m.type === 'characterData' ? trExtra(m.target) : m.addedNodes.forEach(trExtra); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
