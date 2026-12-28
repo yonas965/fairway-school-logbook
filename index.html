@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ፌርዌይ ስኩል">
-<title>ፌርዌይ ስኩል - የተሽከርካሪ እንቅስቃሴ መመዝገቢያ v17</title>
+<title>ፌርዌይ ስኩል - የተሽከርካሪ እንቅስቃሴ መመዝገቢያ v19</title>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('fws_theme')}catch(e){}
 if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
@@ -355,6 +355,15 @@ table.data-table th, table.data-table td { white-space: nowrap; }
     z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px;
   }
   #pinOverlay.open { display: flex; }
+  .pin-forgot { background: none; border: 0; color: #1e3a8a; font: 700 0.9rem inherit; font-family: inherit; text-decoration: underline; cursor: pointer; margin-top: 14px; padding: 6px; }
+  .pin-reset { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; text-align: center; }
+  .pin-reset input { padding: 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 1rem; font-family: inherit; }
+  .pin-reset-hint { margin: 0; font-size: 0.85rem; color: #475569; }
+  .pin-reset-msg { min-height: 18px; font-size: 0.82rem; color: #e11d48; }
+  .pin-reset-msg.ok { color: #047857; }
+  .pin-reset-go { padding: 12px; border: 0; border-radius: 12px; font: 800 1rem inherit; font-family: inherit; color: #fff; background: #1e3a8a; cursor: pointer; }
+  .pin-reset-go:disabled { opacity: .6; }
+
   .pin-card {
     background: #ffffff; border-radius: 20px; padding: 26px 22px; width: 100%; max-width: 340px;
     text-align: center; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4);
@@ -680,6 +689,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
     .pr-meta { font-size:8.4pt; line-height:1.7; }
     .pr-sigs { display:flex; gap:10px; margin-top:5px; font-size:8.2pt; break-inside:avoid; align-items:stretch; }
     .pr-sig { flex:1; border:1px solid #94a3b8; border-top:3px solid #12336b; border-radius:4px; padding:5px 9px; display:flex; flex-direction:column; justify-content:space-between; gap:7px; }
+    .pr-stamp { width:20mm; height:20mm; margin-right:1mm; box-sizing:border-box; border:1.5px dashed #64748b; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#64748b; }
     table.print-table tbody tr { height:7.1mm; }
   }
 </style>
@@ -699,7 +709,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
       <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
     </div>
     <div class="pin-error" id="pinError"></div>
-    <div class="pin-pad">
+    <div class="pin-pad" id="pinPad">
       <button type="button" class="pin-key" data-digit="1">1</button>
       <button type="button" class="pin-key" data-digit="2">2</button>
       <button type="button" class="pin-key" data-digit="3">3</button>
@@ -713,6 +723,15 @@ table.data-table th, table.data-table td { white-space: nowrap; }
       <button type="button" class="pin-key" data-digit="0">0</button>
       <button type="button" class="pin-key" id="pinBackKey" style="font-size:1rem;">⌫</button>
     </div>
+    <button type="button" id="pinForgotBtn" class="pin-forgot">PIN ረሳሁ?</button>
+    <form id="pinResetForm" class="pin-reset" style="display:none" autocomplete="off">
+      <p class="pin-reset-hint">PIN ን ለመሰረዝ የክላውድ መለያዎን ኢሜይልና የይለፍ ቃል ያስገቡ።</p>
+      <input id="pinResetEmail" type="email" placeholder="ኢሜይል" autocomplete="username" required>
+      <input id="pinResetPass" type="password" placeholder="የይለፍ ቃል" autocomplete="current-password" required>
+      <div id="pinResetMsg" class="pin-reset-msg"></div>
+      <button type="submit" id="pinResetGo" class="pin-reset-go">አረጋግጥና PIN ሰርዝ</button>
+      <button type="button" id="pinResetBack" class="pin-forgot">ተመለስ</button>
+    </form>
   </div>
 </div>
 
@@ -723,7 +742,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
       <div class="brand">
         <div class="brand-icon brand-logo" aria-hidden="true"><img src="./logo.png" alt="" width="44" height="44"></div>
         <div class="brand-text">
-          <h1>ፌርዌይ ስኩል <span class="v-badge">v17</span></h1>
+          <h1>ፌርዌይ ስኩል <span class="v-badge">v19</span></h1>
           <p><span class="offline-dot"></span><span id="offlineLabel">Offline Ready</span></p>
         </div>
       </div>
@@ -1182,7 +1201,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
           if (!nw) return;
           nw.addEventListener('statechange', function () {
             if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-              showToast('አዲስ ስሪት ተገኝቷል። መተግበሪያውን ዝጉና እንደገና ይክፈቱ።');
+              showToast('አዲስ ስሪት ተገኝቷል። እየተዘመነ ነው...'); try { nw.postMessage('SKIP_WAITING'); } catch (e) {} setTimeout(function () { location.reload(); }, 1200);
             }
           });
         });
@@ -1268,7 +1287,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
   const KEY_PIN_HASH = V2_PREFIX + 'pin_hash';
   const KEY_LAST_BACKUP = V2_PREFIX + 'last_backup';
   const KEY_BACKUP_SNOOZE = V2_PREFIX + 'backup_snooze';
-  const APP_VERSION = 'v17';
+  const APP_VERSION = 'v19';
 
   const state = {
     vehicles: [],
@@ -1726,7 +1745,7 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
     const d = esc(state.profile.sigDriverName || state.profile.driverName) || '________________';
     const dean = esc(state.profile.sigDeanName) || '________________';
     const box = function (role, name) { return '<div class="pr-sig"><div><strong>' + role + '፦</strong> ' + name + '</div><div>ፊርማ፦ ______________ &nbsp; ቀን፦ __________</div></div>'; };
-    return '<div class="pr-sigs">' + box('አሽከርካሪ', d) + box('ስኩል ዲን / ኃላፊ', dean) + '</div>';
+    return '<div class="pr-sigs">' + box('አሽከርካሪ', d) + box('ስኩል ዲን / ኃላፊ', dean) + '<div class="pr-stamp">ማህተም</div></div>';
   }
   function buildLogSheet(sD, eD, pg, totPg, showFooter) {
     const mName = ETH_MONTHS[state.month - 1];
@@ -1795,6 +1814,7 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
   function openPinOverlay() {
     state.pinBuffer = '';
     $('pinError').textContent = '';
+    if ($('pinResetForm')) { $('pinResetForm').style.display = 'none'; $('pinPad').style.display = ''; $('pinDots').style.display = ''; $('pinError').style.display = ''; $('pinForgotBtn').style.display = ''; }
     updatePinDots();
     $('pinOverlay').classList.add('open');
   }
@@ -2206,6 +2226,37 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
     document.querySelectorAll('.pin-key[data-digit]').forEach(function (k) {
       k.addEventListener('click', function () { checkPinDigit(k.getAttribute('data-digit')); });
     });
+    // ===== PIN ረሳሁ? (በክላውድ መለያ ማረጋገጫ) =====
+    function pinResetView(show) {
+      $('pinPad').style.display = show ? 'none' : '';
+      $('pinDots').style.display = show ? 'none' : '';
+      $('pinError').style.display = show ? 'none' : '';
+      $('pinForgotBtn').style.display = show ? 'none' : '';
+      $('pinResetForm').style.display = show ? 'flex' : 'none';
+      $('pinResetMsg').textContent = ''; $('pinResetMsg').className = 'pin-reset-msg';
+      if (show) $('pinResetEmail').focus();
+    }
+    $('pinForgotBtn').addEventListener('click', function () { pinResetView(true); });
+    $('pinResetBack').addEventListener('click', function () { pinResetView(false); });
+    $('pinResetForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const msg = $('pinResetMsg'), go = $('pinResetGo');
+      if (typeof window.fwsVerifyAccount !== 'function') {
+        msg.className = 'pin-reset-msg'; msg.textContent = 'ኢንተርኔት ያስፈልጋል። ከተገናኙ በኋላ እንደገና ይሞክሩ።'; return;
+      }
+      go.disabled = true; msg.className = 'pin-reset-msg'; msg.textContent = 'እያረጋገጠ...';
+      window.fwsVerifyAccount($('pinResetEmail').value.trim(), $('pinResetPass').value).then(function () {
+        localStorage.removeItem(KEY_PIN); localStorage.removeItem(KEY_PIN_HASH);
+        $('pinResetPass').value = ''; go.disabled = false;
+        pinResetView(false);
+        $('pinOverlay').classList.remove('open');
+        state.pinBuffer = ''; updatePinDots();
+        showToast('PIN ተሰርዟል። ከምናሌ አዲስ PIN ያስቀምጡ።');
+        maybeShowBackupReminder();
+      }).catch(function (err) {
+        go.disabled = false; msg.className = 'pin-reset-msg'; msg.textContent = err && err.message ? err.message : 'አልተሳካም';
+      });
+    });
     $('pinClearKey').addEventListener('click', function () { state.pinBuffer = ''; updatePinDots(); });
     $('pinBackKey').addEventListener('click', function () { state.pinBuffer = state.pinBuffer.slice(0, -1); updatePinDots(); });
 
@@ -2385,6 +2436,7 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
 </script>
 <script defer src="./ui.js"></script>
 <script defer src="./extras.js"></script>
+<script defer src="./fx.js"></script>
 <script>
 // Firebase አፑ ከተከፈተ በኋላ ይጫናል፤ አፑን አያዘገይም
 (function () {
