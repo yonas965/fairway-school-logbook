@@ -1,4 +1,4 @@
-/* Fairway School Logbook - fx.js (v19)
+/* Fairway School Logbook - fx.js (v20)
    ልዩ ግራፊክስ፦ የሚንቀሳቀስ ከዋክብት/ኦሮራ ዳራ · መስታወት (glass) ካርዶች · 3D ዘንበል ማለት ·
    የሚሮጥ አውቶቡስ ከመንገድ ጋር · ኮንፌቲ · ብርሃን የሚያበራ ታብ ባር ·
    ይህ ፋይል ብቻውን ነው፤ ችግር ካለ index.html ውስጥ ያለውን <script src="./fx.js"> መስመር ማጥፋት በቂ ነው። */
@@ -261,9 +261,52 @@
     });
   }
 
+  /* ================= v20፦ የመዝገብ ገጽ አዲስ አቀማመጥ ================= */
+  var v20 = document.createElement('style');
+  v20.textContent = `
+  .topbar{padding:10px 12px!important}
+  .topbar .uiRow{margin-top:6px!important}
+  .topbar .uiPow{width:40px!important;height:40px!important}
+  .topbar .uiLang button{height:28px!important}
+  .topbar select,.topbar .nav-btn{min-height:40px!important;height:40px!important}
+  #fxRoad{height:96px}
+  #fxRoad .cap{left:auto;right:74px;top:12px;text-align:right}
+  #fxRoad .hills{bottom:14px;height:24px}
+  .kpi-card.emerald{border-radius:24px!important;padding:16px 20px!important;background:linear-gradient(120deg,#047857,#0d9488 55%,#2563eb)!important}
+  .kpi-card.emerald .kpi-val{font-size:2.3rem!important}
+  #fxSpecial{position:absolute;right:16px;top:50%;transform:translateY(-50%);text-align:center;padding:8px 14px;border-radius:16px;background:rgba(255,255,255,.18);color:#fff;font-weight:700;font-size:.74rem}
+  #fxSpecial b{display:block;font-size:1.2rem}
+  .log-input{border-radius:10px!important}
+  .log-input:focus{outline:0;box-shadow:0 0 0 3px rgba(99,102,241,.45)!important;background:#fff!important;color:#0f172a!important}
+  #fabBtn{width:50px!important;height:50px!important;transition:translate .3s,opacity .3s}
+  body.fx-down #fabBtn:not(.open){translate:90px 0;opacity:0}`;
+  document.head.appendChild(v20);
+  function polish() {
+    var en = false; try { en = localStorage.getItem('fws_lang') === 'en'; } catch (e) {}
+    var card = $('.kpi-card.emerald'), grand = $('#kpiGrandTotal');
+    if (card && grand) {
+      var val = function (id) { var el = $(id); return el ? parseFloat(el.textContent.replace(/,/g, '')) || 0 : 0; };
+      var box = $('#fxSpecial');
+      if (!box) { box = document.createElement('div'); box.id = 'fxSpecial'; card.appendChild(box); }
+      var html = (en ? 'Special trips' : 'ልዩ ትእዛዝ') + '<b>' + Math.round((val('#kpiGrandTotal') - val('#kpiMorningTotal') - val('#kpiEveningTotal')) * 10) / 10 + '</b>';
+      if (box.innerHTML !== html) box.innerHTML = html;
+    }
+    if (!en) return;
+    var names = ['Meskerem', 'Tikimt', 'Hidar', 'Tahsas', 'Tir', 'Yekatit', 'Megabit', 'Miazia', 'Ginbot', 'Sene', 'Hamle', 'Nehase', 'Pagume'];
+    $$('#monthSelect option').forEach(function (o) { var n = names[o.value - 1]; if (n && o.textContent !== n) o.textContent = n; });
+    var cb = $('#autoNoOrder'), lab = cb && cb.closest('label');
+    if (lab) Array.prototype.forEach.call(lab.childNodes, function (n) { if (n.nodeType === 3 && /[\u1200-\u137F]/.test(n.nodeValue)) n.nodeValue = ' Fill empty special order with “None”'; });
+  }
+  function startPolish() {
+    polish();
+    var g = $('#kpiGrandTotal'); if (g) new MutationObserver(polish).observe(g, { childList: true, characterData: true, subtree: true });
+    var lastY = 0;
+    addEventListener('scroll', function () { var y = window.scrollY; if (Math.abs(y - lastY) < 8) return; document.body.classList.toggle('fx-down', y > lastY && y > 300); lastY = y; }, { passive: true });
+  }
+
   /* ================= 9. መጀመር ================= */
   function init() {
-    ballLogos(); startBackground(); addRoad(); tiltable(); reveal();
+    ballLogos(); startBackground(); addRoad(); startPolish(); tiltable(); reveal();
     $$('.tab-btn').forEach(function (b) { b.addEventListener('click', function () { setTimeout(function () { reveal(); tiltable(); }, 80); }); });
     new MutationObserver(function () { ballLogos(); tiltable(); reveal(); }).observe(document.body, { childList: true, subtree: true });
   }
