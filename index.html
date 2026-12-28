@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ፌርዌይ ስኩል">
-<title>ፌርዌይ ስኩል - የተሽከርካሪ እንቅስቃሴ መመዝገቢያ v16</title>
+<title>ፌርዌይ ስኩል - የተሽከርካሪ እንቅስቃሴ መመዝገቢያ v17</title>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('fws_theme')}catch(e){}
 if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
@@ -668,6 +668,22 @@ table.data-table th, table.data-table td { white-space: nowrap; }
     table.report-table th { background: #f1f5f9; color: #0f172a; font-weight: 700; }
   }
 </style>
+<style>
+  @media print {
+    @page { @bottom-right { content: "ገጽ " counter(page) " / " counter(pages); font-size: 8pt; color: #475569; } }
+    @page portraitPage { @bottom-right { content: "ገጽ " counter(page) " / " counter(pages); font-size: 8pt; color: #475569; } }
+    .print-sheet, .print-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .pr-head { display:flex; align-items:center; gap:10px; background:#12336b; color:#fff; padding:6px 10px; border-radius:6px; border-bottom:4px solid #d7262e; margin-bottom:7px; }
+    .pr-head img { width:16mm; height:16mm; border-radius:50%; background:#fff; }
+    .pr-title { flex:1; } .pr-school { font-size:9pt; color:#ffd34d; font-weight:700; }
+    .pr-name { font-size:13pt; font-weight:700; } .pr-sub { font-size:8.4pt; color:#dbeafe; }
+    .pr-meta { font-size:8.4pt; line-height:1.7; }
+    .pr-sigs { display:flex; gap:10px; margin-top:5px; font-size:8.2pt; break-inside:avoid; align-items:stretch; }
+    .pr-sig { flex:1; border:1px solid #94a3b8; border-top:3px solid #12336b; border-radius:4px; padding:5px 9px; display:flex; flex-direction:column; justify-content:space-between; gap:7px; }
+    .pr-stamp { width:20mm; height:20mm; margin-right:1mm; box-sizing:border-box; border:1.5px dashed #64748b; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#64748b; }
+    table.print-table tbody tr { height:7.1mm; }
+  }
+</style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><img class="fws-logo-spin" src="./logo.png" alt=""><strong>ፌርዌይ ስኩል</strong><span>Designed by Yonas</span></div>
@@ -708,7 +724,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
       <div class="brand">
         <div class="brand-icon brand-logo" aria-hidden="true"><img src="./logo.png" alt="" width="44" height="44"></div>
         <div class="brand-text">
-          <h1>ፌርዌይ ስኩል <span class="v-badge">v16</span></h1>
+          <h1>ፌርዌይ ስኩል <span class="v-badge">v17</span></h1>
           <p><span class="offline-dot"></span><span id="offlineLabel">Offline Ready</span></p>
         </div>
       </div>
@@ -1253,7 +1269,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
   const KEY_PIN_HASH = V2_PREFIX + 'pin_hash';
   const KEY_LAST_BACKUP = V2_PREFIX + 'last_backup';
   const KEY_BACKUP_SNOOZE = V2_PREFIX + 'backup_snooze';
-  const APP_VERSION = 'v16';
+  const APP_VERSION = 'v17';
 
   const state = {
     vehicles: [],
@@ -1704,16 +1720,14 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
 
   // ==================== 7. PRINT / PDF ====================
   function pBanner(title, sub) {
-    return '<div style="background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:10px 14px;border-radius:6px;border-bottom:3px solid #f59e0b;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">' +
-      '<div><div style="font-size:13pt;font-weight:700;">' + esc(title) + '</div><div style="font-size:8.4pt;color:#dbeafe;">' + esc(sub) + '</div></div>' +
-      '<div style="font-size:8.2pt;background:rgba(255,255,255,0.14);padding:5px 10px;border-radius:4px;"><strong>አሽከርካሪ፦</strong> ' + (esc(state.profile.driverName) || '________') + ' | <strong>ታርጋ፦</strong> ' + (esc(state.profile.plateNumber) || '______') + '</div></div>';
+    return '<div class="pr-head"><img src="./logo.png" alt=""><div class="pr-title"><div class="pr-school">ፌርዌይ ስኩል · FAIRWAY SCHOOL</div><div class="pr-name">' + esc(title) + '</div><div class="pr-sub">' + esc(sub) + '</div></div>' +
+      '<div class="pr-meta"><div><strong>አሽከርካሪ፦</strong> ' + (esc(state.profile.driverName) || '________') + '</div><div><strong>ታርጋ፦</strong> ' + (esc(state.profile.plateNumber) || '______') + '</div></div></div>';
   }
   function pSigs() {
     const d = esc(state.profile.sigDriverName || state.profile.driverName) || '________________';
     const dean = esc(state.profile.sigDeanName) || '________________';
-    return '<div style="display:flex;gap:14px;margin-top:10px;font-size:8.2pt;">' +
-      '<div style="flex:1;border:1px solid #94a3b8;border-top:3px solid #1d4ed8;border-radius:4px;padding:6px 10px;"><strong style="color:#1e3a8a;">አሽከርካሪ፦</strong> ' + d + ' &nbsp;&nbsp; <strong>ፊርማ፦</strong> ______________</div>' +
-      '<div style="flex:1;border:1px solid #94a3b8;border-top:3px solid #d97706;border-radius:4px;padding:6px 10px;"><strong style="color:#92400e;">ስኩል ዲን / ኃላፊ፦</strong> ' + dean + ' &nbsp;&nbsp; <strong>ፊርማ፦</strong> ______________</div></div>';
+    const box = function (role, name) { return '<div class="pr-sig"><div><strong>' + role + '፦</strong> ' + name + '</div><div>ፊርማ፦ ______________ &nbsp; ቀን፦ __________</div></div>'; };
+    return '<div class="pr-sigs">' + box('አሽከርካሪ', d) + box('ስኩል ዲን / ኃላፊ', dean) + '<div class="pr-stamp">ማህተም</div></div>';
   }
   function buildLogSheet(sD, eD, pg, totPg, showFooter) {
     const mName = ETH_MONTHS[state.month - 1];
@@ -1738,8 +1752,7 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
     return '<section class="print-sheet">' + pBanner('ፌርዌይ ስኩል — የወር መዝገብ', mName + ' ' + state.year + ' ዓ.ም (ከ' + sD + '–' + eD + ')') +
       '<table class="print-table"><thead><tr style="color:#fff;"><th rowspan="2" style="background:#1e293b;width:8.5%">ቀን</th><th colspan="5" style="background:#0369a1;">ጠዋት ሰርቪስ</th><th colspan="5" style="background:#4338ca;">ማታ ሰርቪስ</th><th colspan="6" style="background:#b45309;">ልዩ ትእዛዞች</th><th rowspan="2" style="background:#047857;width:6%">ድምር</th></tr>' +
       '<tr style="font-size:6.8pt;"><th style="background:#e0f2fe;">ሰዓት</th><th style="background:#e0f2fe;">መነሻ</th><th style="background:#e0f2fe;">መጨረሻ</th><th style="background:#e0f2fe;">ሰዓት</th><th style="background:#bae6fd;">ድምር</th><th style="background:#e0e7ff;">ሰዓት</th><th style="background:#e0e7ff;">መነሻ</th><th style="background:#e0e7ff;">መጨረሻ</th><th style="background:#e0e7ff;">ሰዓት</th><th style="background:#c7d2fe;">ድምር</th><th style="background:#fef3c7;">ኃላፊ</th><th style="background:#fef3c7;">መስመር</th><th style="background:#fef3c7;">ሰዓት</th><th style="background:#fef3c7;">መነሻ</th><th style="background:#fef3c7;">መጨረሻ</th><th style="background:#fde68a;">ድምር</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
-      (showFooter ? ('<div style="margin-top:8px;background:#047857;color:#fff;padding:6px 12px;border-radius:4px;display:flex;justify-content:space-between;font-weight:700;"><span>የወሩ ጠቅላላ ኪ.ሜ ድምር፦</span><span>' + $('footerGrandTotal').textContent + ' ኪ.ሜ</span></div>' + pSigs()) : '') +
-      '<div style="margin-top:5px;font-size:7.5pt;color:#475569;text-align:right;">ገጽ ' + pg + ' / ' + totPg + '</div></section>';
+      (showFooter ? ('<div style="margin-top:8px;background:#047857;color:#fff;padding:6px 12px;border-radius:4px;display:flex;justify-content:space-between;font-weight:700;"><span>የወሩ ጠቅላላ ኪ.ሜ ድምር፦</span><span>' + $('footerGrandTotal').textContent + ' ኪ.ሜ</span></div>' + pSigs()) : '') + '</section>';
   }
   function buildFuelSheet() {
     const fs = getFuelStats(), mName = ETH_MONTHS[state.month - 1];
@@ -1775,7 +1788,8 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
     }
     $('printContainer').innerHTML = html;
     $('printModal').classList.remove('open');
-    window.print();
+    // ሎጎው ሳይጫን እንዳይታተም ይጠብቃል
+    Promise.all(Array.prototype.map.call($('printContainer').querySelectorAll('img'), function (i) { return i.decode().catch(function () {}); })).then(function () { window.print(); });
   }
 
   // ==================== 8. PIN LOCK LOGIC ====================
