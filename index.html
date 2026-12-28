@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ፌርዌይ ስኩል">
-<title>ፌርዌይ ስኩል - የተሽከርካሪ እንቅስቃሴ መመዝገቢያ v11</title>
+<title>ፌርዌይ ስኩል - የተሽከርካሪ እንቅስቃሴ መመዝገቢያ v16</title>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('fws_theme')}catch(e){}
 if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
@@ -488,7 +488,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
     [data-theme="dark"] .table-toolbar label { background:transparent !important; }
   }
 
-  #splash { position:fixed; inset:0; z-index:100000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:#0f172a; color:#fff; animation:splashOut .4s ease 1.8s forwards; }
+  #splash { position:fixed; inset:0; z-index:100000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:#0f172a; color:#fff; animation:splashOut .3s ease 1.1s forwards; }
   #splash img { width:112px; height:112px; }
   #splash strong { font-size:1.4rem; }
   #splash span { position:absolute; bottom:calc(32px + env(safe-area-inset-bottom)); color:#fbbf24; font-size:.95rem; letter-spacing:.3px; }
@@ -598,10 +598,10 @@ table.data-table th, table.data-table td { white-space: nowrap; }
     .pay-table td:nth-child(6) { grid-column:3; grid-row:1 / span 2; }
 
     #splash { background:radial-gradient(90% 60% at 50% 35%,#24409e 0,#0b1437 70%); }
-    #splash img { border-radius:30px; animation:pop .7s cubic-bezier(.2,1.4,.4,1) both; }
-    #splash strong { font-size:1.7rem; animation:rise .6s .25s both; }
-    #splash span { animation:rise .6s .5s both; }
-    #splash::after { content:""; width:120px; height:4px; border-radius:4px; background:linear-gradient(90deg,#f59e0b,#ffd34d); transform-origin:left; animation:load 1.6s .2s both; }
+    #splash img { border-radius:30px; animation:pop .35s cubic-bezier(.2,1.4,.4,1) both; }
+    #splash strong { font-size:1.7rem; animation:rise .3s .05s both; }
+    #splash span { animation:rise .3s .1s both; }
+    #splash::after { content:""; width:120px; height:4px; border-radius:4px; background:linear-gradient(90deg,#f59e0b,#ffd34d); transform-origin:left; animation:load .45s 0s both; }
     @keyframes pop { from { transform:scale(.6); opacity:0; } }
     @keyframes rise { from { transform:translateY(12px); opacity:0; } }
     @keyframes load { from { transform:scaleX(0); } }
@@ -614,8 +614,40 @@ table.data-table th, table.data-table td { white-space: nowrap; }
     :root[data-theme="dark"] .svc-box { background:#1b2640 !important; border-color:#2a3654 !important; }
     :root[data-theme="dark"] :is(.svc-label,.svc-val,h2,h3) { color:#e8edf7 !important; }
     :root[data-theme="dark"] .card p { color:#9fadc6 !important; }
-    @media (prefers-reduced-motion:reduce) { * { animation-duration:.01ms !important; transition:none !important; } #splash { animation-delay:.8s !important; } }
+    @media (prefers-reduced-motion:reduce) { * { animation-duration:.01ms !important; transition:none !important; } #splash { animation-delay:.3s !important; } }
   }
+
+
+  /* ===== v16: ሎጎ + አዲስ ባህሪያት ===== */
+  @keyframes logoIn { 0% { transform:scale(.3) rotate(-540deg); opacity:0; } 70% { transform:scale(1.08) rotate(12deg); opacity:1; } 100% { transform:scale(1) rotate(0); opacity:1; } }
+  @keyframes logoFloat { 50% { transform:translateY(-4px) rotate(6deg); } }
+  @keyframes logoGlow { 50% { box-shadow:0 0 0 7px rgba(251,191,36,.18),0 0 26px rgba(96,165,250,.55); } }
+  #splash img.fws-logo-spin { width:150px !important; height:150px !important; border-radius:50% !important; animation:logoIn 1s cubic-bezier(.2,.9,.3,1.2) both, logoGlow 1.6s ease 1s infinite !important; box-shadow:0 10px 40px rgba(0,0,0,.45); background:#fff; }
+  .topbar .brand-icon.brand-logo { background:none !important; padding:0 !important; width:46px !important; height:46px !important; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; }
+  .brand-logo img { width:46px; height:46px; border-radius:50%; background:#fff; display:block; box-shadow:0 0 0 2px rgba(251,191,36,.9); animation:logoFloat 4s ease-in-out infinite, logoGlow 3s ease infinite; }
+  .brand-logo img:active { animation:logoIn .8s ease; }
+  #fabBtn { position:fixed; right:16px; bottom:calc(92px + env(safe-area-inset-bottom)); z-index:9100; width:58px; height:58px; border-radius:50%; border:0; color:#fff; font-size:2rem; line-height:1; background:linear-gradient(135deg,#2952e3,#7c3aed); box-shadow:0 10px 24px rgba(79,70,229,.5); cursor:pointer; transition:transform .25s; }
+  #fabBtn.open { transform:rotate(45deg); }
+  body.has-reminder #fabBtn { bottom:calc(190px + env(safe-area-inset-bottom)); } body.has-reminder #fabMenu { bottom:calc(258px + env(safe-area-inset-bottom)); }
+  #fabMenu { position:fixed; right:16px; bottom:calc(160px + env(safe-area-inset-bottom)); z-index:9100; display:none; flex-direction:column; gap:8px; align-items:flex-end; }
+  #fabMenu.open { display:flex; }
+  #fabMenu button { border:0; border-radius:999px; padding:11px 16px; font:800 .86rem inherit; font-family:inherit; color:#fff; background:#0f172a; box-shadow:0 6px 16px rgba(15,23,42,.35); animation:up .25s ease backwards; }
+  #fabMenu button:nth-child(2) { animation-delay:.05s; } #fabMenu button:nth-child(3) { animation-delay:.1s; }
+  .qa-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; } .qa-grid input,.qa-grid select { width:100%; }
+  .alert-card { margin:10px 0; padding:12px 14px; border-radius:16px; border:1px solid var(--border); background:var(--surface); }
+  .alert-card h3 { margin:0 0 8px; font-size:.98rem; }
+  .alert-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 12px; border-radius:12px; margin:6px 0; font-weight:700; font-size:.84rem; background:#ecfdf5; color:#065f46; }
+  .alert-row.warn { background:#fffbeb; color:#92400e; } .alert-row.due { background:#fff1f2; color:#be123c; animation:alertPulse 1.2s ease infinite; }
+  @keyframes alertPulse { 50% { box-shadow:0 0 0 5px rgba(225,29,72,.22); } }
+  .alert-dates { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; font-size:.78rem; font-weight:700; } .alert-dates label { display:flex; flex-direction:column; gap:4px; }
+  .alert-dates input { padding:8px; border:1px solid var(--border); border-radius:10px; font-family:inherit; }
+  .chart-card canvas, .fws-chart { width:100%; display:block; }
+  .fws-chart-title { font-weight:800; font-size:.92rem; margin:10px 0 4px; }
+  #badgeDue { position:absolute; top:-4px; right:-4px; min-width:18px; height:18px; border-radius:9px; background:#e11d48; color:#fff; font:800 .68rem/18px sans-serif; text-align:center; padding:0 4px; display:none; animation:alertPulse 1.2s infinite; }
+  [data-theme="dark"] .alert-card { background:#121a30; border-color:#223052; }
+  [data-theme="dark"] .alert-row { background:#0f2a22; color:#6ee7b7; } [data-theme="dark"] .alert-row.warn { background:#2e2410; color:#fcd34d; } [data-theme="dark"] .alert-row.due { background:#3b1020; color:#fda4af; }
+  [data-theme="dark"] .alert-dates input { background:#0f172a; color:#fff; border-color:#223052; }
+  @media print { #fabBtn,#fabMenu { display:none !important; } }
 
   /* ==================== PRINT / PDF ==================== */
   @media print {
@@ -638,7 +670,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><img src="./icon-192.png" alt=""><strong>ፌርዌይ ስኩል</strong><span>Designed by Yonas</span></div>
+<div id="splash" aria-hidden="true"><img class="fws-logo-spin" src="./logo.png" alt=""><strong>ፌርዌይ ስኩል</strong><span>Designed by Yonas</span></div>
 
 <!-- ==================== PIN LOCK OVERLAY ==================== -->
 <div id="pinOverlay" role="dialog" aria-modal="true" aria-label="PIN Lock">
@@ -646,7 +678,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
     <div style="width:48px;height:48px;margin:0 auto;border-radius:14px;background:#eff6ff;display:flex;align-items:center;justify-content:center;">
       <svg width="24" height="24" fill="none" stroke="#1e3a8a" stroke-width="2.2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
     </div>
-    <h2>ፌርዌይ ስኩል v11 ተቆልፏል</h2>
+    <h2>ፌርዌይ ስኩል ተቆልፏል</h2>
     <p>መተግበሪያውን ለመክፈት ባለ 4-ዲጂት PIN ያስገቡ</p>
     <div class="pin-dots" id="pinDots">
       <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
@@ -674,14 +706,9 @@ table.data-table th, table.data-table td { white-space: nowrap; }
   <header class="topbar">
     <div class="topbar-main">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="22" height="22" fill="none" stroke="#fde047" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="4" y="3" width="16" height="18" rx="2"></rect>
-            <path d="M8 7h8M8 11h8M8 15h4"></path>
-          </svg>
-        </div>
+        <div class="brand-icon brand-logo" aria-hidden="true"><img src="./logo.png" alt="" width="44" height="44"></div>
         <div class="brand-text">
-          <h1>ፌርዌይ ስኩል <span class="v-badge">v13</span></h1>
+          <h1>ፌርዌይ ስኩል <span class="v-badge">v16</span></h1>
           <p><span class="offline-dot"></span><span id="offlineLabel">Offline Ready</span></p>
         </div>
       </div>
@@ -1226,7 +1253,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
   const KEY_PIN_HASH = V2_PREFIX + 'pin_hash';
   const KEY_LAST_BACKUP = V2_PREFIX + 'last_backup';
   const KEY_BACKUP_SNOOZE = V2_PREFIX + 'backup_snooze';
-  const APP_VERSION = 'v13';
+  const APP_VERSION = 'v16';
 
   const state = {
     vehicles: [],
@@ -2097,6 +2124,16 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
       if (!state.rows[day]) state.rows[day] = {};
       state.rows[day][field] = t.value;
 
+      saveMonth();
+      recalcLogbook();
+    });
+
+    // Auto-fill የሚሰራው ቁጥሩ ተጽፎ ካለቀ በኋላ ነው
+    $('logTableBody').addEventListener('change', function (e) {
+      const t = e.target;
+      if (!t || !t.matches('input[data-day][data-field]')) return;
+      const day = parseInt(t.getAttribute('data-day'), 10), field = t.getAttribute('data-field');
+      if (!state.rows[day]) return;
       if (state.autoFill && t.value !== '') {
         const nextDay = day + 1, totalDays = getMonthDays(state.year, state.month);
         if (field === 'mEndKm' && (!state.rows[day].eStartKm)) {
@@ -2333,10 +2370,26 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
   });
 })();
 </script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="./ui.js"></script>
-<script src="./sync.js"></script>
+<script defer src="./ui.js"></script>
+<script defer src="./extras.js"></script>
+<script>
+// Firebase አፑ ከተከፈተ በኋላ ይጫናል፤ አፑን አያዘገይም
+(function () {
+  var base = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+  var files = [base + 'app-compat.js', base + 'auth-compat.js', base + 'firestore-compat.js', './sync.js'];
+  var next = 0, loading = false;
+  function load() {
+    if (loading || next >= files.length) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = files[next];
+    s.onload = function () { loading = false; next++; load(); };
+    s.onerror = function () { loading = false; s.remove(); };
+    document.body.appendChild(s);
+  }
+  window.addEventListener('load', load);
+  window.addEventListener('online', load);
+})();
+</script>
 </body>
 </html>
