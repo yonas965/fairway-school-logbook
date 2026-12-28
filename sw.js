@@ -1,6 +1,6 @@
 /* Fairway School Logbook - Service Worker
    ስሪት ሲቀይሩ VERSION ን ከ index.html ውስጥ ካለው APP_VERSION ጋር እኩል ያድርጉ። */
-const VERSION = 'v13';
+const VERSION = 'v16';
 const CACHE = 'fws-logbook-' + VERSION;
 const FILES = [
   './',
@@ -9,8 +9,10 @@ const FILES = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
+  './logo.png',
   './sync.js',
-  './ui.js'
+  './ui.js',
+  './extras.js'
 ];
 
 self.addEventListener('install', function (event) {
@@ -43,22 +45,29 @@ self.addEventListener('fetch', function (event) {
   // የራሳችን ጎራ ብቻ ይቀመጣል፤ የውጭ ጥያቄዎች አይነኩም
   if (url.origin !== self.location.origin) return;
 
-  // Network first, ኦፍላይን ከሆነ ከ cache
+  // Cache first (ወዲያውኑ ይከፍታል) + ከጀርባ ያዘምናል (stale-while-revalidate)
   event.respondWith(
-    fetch(req, { cache: 'no-cache' })
-      .then(function (res) {
-        if (res && res.status === 200 && res.type === 'basic') {
-          const copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        }
-        return res;
-      })
-      .catch(function () {
-        return caches.match(req).then(function (hit) {
-          if (hit) return hit;
-          if (req.mode === 'navigate') return caches.match('./index.html');
-          return new Response('', { status: 504, statusText: 'Offline' });
-        });
-      })
+    caches.match(req, { ignoreSearch: true }).then(function (hit) {
+      const network = fetch(req, { cache: 'no-cache' })
+        .then(function (res) {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE).then(function (c) { c.put(req, copy); });
+          }
+          return res;
+        })
+        .catch(function () { return null; });
+
+      if (hit) {
+        // ከcache ወዲያውኑ ይመለሳል፤ ኔትወርኩ ከጀርባ ቅጂውን ያድሳል
+        event.waitUntil(network);
+        return hit;
+      }
+      return network.then(function (res) {
+        if (res) return res;
+        if (req.mode === 'navigate') return caches.match('./index.html');
+        return new Response('', { status: 504, statusText: 'Offline' });
+      });
+    })
   );
 });
