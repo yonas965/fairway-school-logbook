@@ -1,4 +1,4 @@
-/* Fairway School Logbook - fx.js (v28)
+/* Fairway School Logbook - fx.js (v30)
    ልዩ ግራፊክስ፦ የሚንቀሳቀስ ከዋክብት/ኦሮራ ዳራ · መስታወት (glass) ካርዶች · 3D ዘንበል ማለት ·
    የሚሮጥ አውቶቡስ ከመንገድ ጋር · ኮንፌቲ · ብርሃን የሚያበራ ታብ ባር ·
    ይህ ፋይል ብቻውን ነው፤ ችግር ካለ index.html ውስጥ ያለውን <script src="./fx.js"> መስመር ማጥፋት በቂ ነው። */
@@ -120,7 +120,7 @@
   function startBackground() {
     if (REDUCE || $('#fxBg')) return;
     var c = document.createElement('canvas'); c.id = 'fxBg'; document.body.prepend(c);
-    var g = c.getContext('2d'), W, H, dpr = Math.min(window.devicePixelRatio || 1, 2), stars = [], orbs = [], comets = [];
+    var g = c.getContext('2d'), W, H, dpr = 1, stars = [], orbs = [], comets = [];
     function size() {
       W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0);
       var n = Math.round(Math.min(110, W * H / 9000)); stars = [];
@@ -136,7 +136,7 @@
     var last = 0;
     function frame(t) {
       requestAnimationFrame(frame);
-      if (document.hidden || t - last < 33) return; last = t;
+      if (document.hidden || t - last < 42 || document.body.classList.contains('fx-typing')) return; last = t;
       var dk = isDark();
       g.clearRect(0, 0, W, H);
       orbs.forEach(function (o) {
@@ -531,11 +531,32 @@
     var ball = document.createElement('i'); ball.className = 'fx-ball'; ball.appendChild(img); w.appendChild(ball); h.before(w);
   }
 
+  /* ================= v29፦ ፍጥነት (ላግ የሚያመጡ ነገሮች ጠፍተዋል) ================= */
+  var fast = document.createElement('style');
+  fast.textContent = `
+  /* እነማዎቹ እንዳሉ ናቸው፤ ከባዱ የማደብዘዝ ስሌት ብቻ ቀርቷል */
+  *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  #fwsLogin::before{filter:none!important;background:radial-gradient(circle,rgba(34,211,238,.9),transparent 70%)!important;will-change:transform}
+  #fwsLogin::after{filter:none!important;background:radial-gradient(circle,rgba(244,114,182,.9),transparent 70%)!important;will-change:transform}
+  .fx-glow{filter:none!important;background:radial-gradient(circle,rgba(34,211,238,.8),transparent 70%)!important;will-change:transform;opacity:.8!important}
+  .topbar::before,.brand-logo img,#fwsLogin img{will-change:transform}
+  .card,.table-card,.kpi-card,.modal-box{background-color:var(--fx-card,#fff)}
+  .fx-day{content-visibility:auto;contain-intrinsic-size:auto 76px}
+  body.fx-typing *,body.fx-typing *::before,body.fx-typing *::after{animation-play-state:paused!important}
+  button,input,select{touch-action:manipulation}`;
+  // በሚተይቡበት ቅጽበት ብቻ ስልኩ ለመጻፍ ቅድሚያ ይሰጣል
+  var typeTimer;
+  document.addEventListener('input', function () {
+    document.body.classList.add('fx-typing'); clearTimeout(typeTimer);
+    typeTimer = setTimeout(function () { document.body.classList.remove('fx-typing'); }, 700);
+  }, true);
+  document.head.appendChild(fast);
+
   /* ================= 9. መጀመር ================= */
   function init() {
     ballLogos(); startBackground(); addRoad(); startPolish(); dayCards(); loginPlus(); pinPlus(); tiltable(); reveal();
     $$('.tab-btn').forEach(function (b) { b.addEventListener('click', function () { setTimeout(function () { reveal(); tiltable(); }, 80); }); });
-    new MutationObserver(function () { ballLogos(); loginPlus(); tiltable(); reveal(); }).observe(document.body, { childList: true, subtree: true });
+    var pending = false; new MutationObserver(function () { if (pending) return; pending = true; setTimeout(function () { pending = false; ballLogos(); loginPlus(); reveal(); }, 250); }).observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
