@@ -1,4 +1,4 @@
-/* Fairway School Logbook - fx.js (v21)
+/* Fairway School Logbook - fx.js (v24)
    ልዩ ግራፊክስ፦ የሚንቀሳቀስ ከዋክብት/ኦሮራ ዳራ · መስታወት (glass) ካርዶች · 3D ዘንበል ማለት ·
    የሚሮጥ አውቶቡስ ከመንገድ ጋር · ኮንፌቲ · ብርሃን የሚያበራ ታብ ባር ·
    ይህ ፋይል ብቻውን ነው፤ ችግር ካለ index.html ውስጥ ያለውን <script src="./fx.js"> መስመር ማጥፋት በቂ ነው። */
@@ -297,6 +297,17 @@
     var cb = $('#autoNoOrder'), lab = cb && cb.closest('label');
     if (lab) Array.prototype.forEach.call(lab.childNodes, function (n) { if (n.nodeType === 3 && /[\u1200-\u137F]/.test(n.nodeValue)) n.nodeValue = ' Fill empty special order with “None”'; });
   }
+  var v23 = document.createElement('style');
+  v23.textContent = `
+  .kpi-grid>.kpi-card:not(.emerald),.alert-card{border:2px solid transparent!important;background:linear-gradient(var(--fx-card,#fff),var(--fx-card,#fff)) padding-box,conic-gradient(from var(--fxA,0deg),#60a5fa,#a78bfa,#f59e0b,#34d399,#60a5fa) border-box!important;animation:fxBorder 6s linear infinite}
+  .kpi-card:not(.emerald),.alert-card{border:2px solid transparent!important;background:linear-gradient(var(--fx-card,#fff),var(--fx-card,#fff)) padding-box,conic-gradient(from var(--fxA,0deg),#60a5fa,#a78bfa,#f59e0b,#34d399,#60a5fa) border-box!important;animation:fxBorder 6s linear infinite}
+  [data-theme="dark"]{--fx-card:#121a30}
+  @property --fxA{syntax:'<angle>';inherits:false;initial-value:0deg}
+  @keyframes fxBorder{to{--fxA:360deg}}
+  .modal-box .qa-grid input,.modal-box .qa-grid select{min-width:0}
+  #qaModal .modal-box{max-height:88vh;overflow-y:auto;background:var(--fx-card,#fff)!important}
+  body:has(#qaModal) #fabBtn{display:none!important}`;
+  document.head.appendChild(v23);
   function startPolish() {
     polish();
     var g = $('#kpiGrandTotal'); if (g) new MutationObserver(polish).observe(g, { childList: true, characterData: true, subtree: true });
@@ -304,11 +315,135 @@
     addEventListener('scroll', function () { var y = window.scrollY; if (Math.abs(y - lastY) < 8) return; document.body.classList.toggle('fx-down', y > lastY && y > 300); lastY = y; }, { passive: true });
   }
 
+  /* ================= v24፦ መግቢያ ገጽ፣ የቀን ካርዶች፣ ቁልፎች ================= */
+  var v24 = document.createElement('style');
+  v24.textContent = `
+  .btn,.tab-btn{border-radius:16px!important}
+  .btn:not(.btn-outline):not(.btn-danger){background-image:linear-gradient(135deg,#2563eb,#7c3aed)!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px rgba(79,70,229,.35),inset 0 1px 0 rgba(255,255,255,.35)!important}
+  .btn,.pin-key{transition:transform .15s,box-shadow .25s!important}.btn:active,.pin-key:active{transform:scale(.93)}
+  .pin-key{border-radius:50%!important;aspect-ratio:1;background:linear-gradient(145deg,#fff,#e0e7ff)!important;box-shadow:0 8px 18px rgba(30,58,138,.18),inset 0 2px 0 #fff!important;color:#0f172a!important}
+  #fwsLogin::before,#fwsLogin::after{content:"";position:fixed;width:300px;height:300px;border-radius:50%;filter:blur(60px);opacity:.6;pointer-events:none;animation:fxOrb 9s ease-in-out infinite alternate}
+  #fwsLogin::before{background:#22d3ee;left:-100px;top:-60px}#fwsLogin::after{background:#f472b6;right:-110px;bottom:-60px;animation-delay:-4s}
+  @keyframes fxOrb{to{transform:translate(70px,90px) scale(1.25)}}
+  #fwsLogin .lg-box{position:relative;z-index:1;padding:26px 20px;border-radius:32px;border:2px solid transparent;background:linear-gradient(#10163a,#10163a) padding-box,conic-gradient(from var(--fxA,0deg),#22d3ee,#a78bfa,#f472b6,#fbbf24,#22d3ee) border-box;animation:fxBorder 5s linear infinite;backdrop-filter:blur(20px);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 60px rgba(124,58,237,.35)}
+  #fwsLogin .fx-field{position:relative;display:flex;align-items:center}
+  #fwsLogin .fx-field>span{position:absolute;left:14px;font-size:1.1rem;pointer-events:none}
+  #fwsLogin .fx-field input{width:100%;box-sizing:border-box;padding:16px 50px 16px 46px!important;border-radius:18px!important;border:1.5px solid rgba(255,255,255,.2)!important;background:rgba(255,255,255,.09)!important;color:#fff!important;transition:.3s}
+  #fwsLogin .fx-field input::placeholder{color:#a5b4fc}
+  #fwsLogin .fx-field input:focus{border-color:#22d3ee!important;background:rgba(255,255,255,.16)!important;box-shadow:0 0 0 4px rgba(34,211,238,.22),0 0 28px rgba(34,211,238,.45);transform:scale(1.02)}
+  #fwsLogin .fx-eye{position:absolute;right:8px;width:38px;height:38px;border:0;border-radius:12px;background:rgba(255,255,255,.12);font-size:1.1rem;cursor:pointer}
+  #fwsLogin .lg-btn{margin-top:4px;border-radius:18px!important;background:linear-gradient(90deg,#fbbf24,#f472b6,#a78bfa,#fbbf24)!important;background-size:300% 100%!important;animation:fxFlow 4s linear infinite;box-shadow:0 12px 30px rgba(244,114,182,.45)}
+  @keyframes fxFlow{to{background-position:300% 0}}
+  #fxDays{display:grid;gap:12px;padding:12px}
+  .fx-day{border-radius:22px;background:var(--fx-card,#fff);box-shadow:0 8px 22px rgba(30,58,138,.14);overflow:hidden;border:1px solid rgba(99,102,241,.18)}
+  .fx-head{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:0;background:none;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+  .fx-num{flex:none;width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-weight:900;font-size:1.3rem;color:#fff;background:linear-gradient(135deg,#2563eb,#7c3aed);box-shadow:0 8px 16px rgba(79,70,229,.4),inset 0 2px 0 rgba(255,255,255,.35)}
+  .fx-day.sun .fx-num{background:linear-gradient(135deg,#f43f5e,#be123c)}.fx-day.now{border:2px solid #f59e0b}.fx-day.now .fx-num{background:linear-gradient(135deg,#fbbf24,#ea580c)}
+  .fx-t{flex:1;font-weight:800}.fx-t small{display:block;font-weight:600;color:#64748b;font-size:.76rem}
+  .fx-km{font-weight:900;padding:6px 12px;border-radius:99px;background:rgba(16,185,129,.14);color:#059669}
+  .fx-arr{transition:transform .35s}.fx-day.open .fx-arr{transform:rotate(180deg)}
+  .fx-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.8,.2,1)}.fx-day.open .fx-body{grid-template-rows:1fr}
+  .fx-in-b{overflow:hidden;min-height:0;visibility:hidden;transition:visibility .4s}.fx-day.open .fx-in-b{visibility:visible}
+  .fx-sec{margin:0 12px 12px;padding:10px;border-radius:18px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .fx-sec h4{grid-column:1/-1;margin:0;font-size:.85rem}
+  .fx-sec label{font-size:.7rem;font-weight:700;color:#64748b;min-width:0}
+  .fx-sec input{width:100%;box-sizing:border-box;padding:11px;border-radius:12px;border:1px solid rgba(99,102,241,.25);font:700 1rem inherit;font-family:inherit;background:#fff;color:#0f172a}
+  .fx-m{background:rgba(56,189,248,.13)}.fx-e{background:rgba(167,139,250,.15)}.fx-s{background:rgba(251,191,36,.16)}
+  .fx-tools{display:flex;gap:8px;padding:10px 12px 0}.fx-tools button{flex:1}
+  .fx-cards table{display:none!important}
+  @media print{#fxDays,.fx-tools{display:none!important}.fx-cards table{display:table!important}}`;
+  document.head.appendChild(v24);
+
+  function lang() { try { return localStorage.getItem('fws_lang') === 'en'; } catch (e) { return false; } }
+  function loginPlus() {
+    $$('#fwsLogin input').forEach(function (i) {
+      if (i.parentElement.classList.contains('fx-field') || !/email|password/.test(i.type)) return;
+      var w = document.createElement('div'); w.className = 'fx-field'; var ic = document.createElement('span'); ic.textContent = i.type === 'email' ? '✉️' : '🔐';
+      i.parentNode.insertBefore(w, i); w.appendChild(ic); w.appendChild(i);
+      if (i.type === 'password') {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'fx-eye'; b.textContent = '👁'; b.setAttribute('aria-label', 'show password');
+        b.onclick = function () { var hide = i.type === 'password'; i.type = hide ? 'text' : 'password'; b.textContent = hide ? '🙈' : '👁'; };
+        w.appendChild(b);
+      }
+    });
+  }
+
+  var openDays = {};
+  function dayCards() {
+    var body = $('#logTableBody'); if (!body) return;
+    var table = body.closest('table'), host = table.parentElement, en = lang();
+    var T = function (a, b) { return en ? b : a; };
+    var view = 'cards'; try { view = localStorage.getItem('fws_view') || 'cards'; } catch (e) {}
+    var box = document.createElement('div'); box.id = 'fxDays';
+    var tools = document.createElement('div'); tools.className = 'fx-tools';
+    tools.innerHTML = '<button type="button" class="btn" data-a="view"></button><button type="button" class="btn btn-outline" data-a="all"></button>';
+    host.before(tools, box);
+    var src = function (d, f) { return body.querySelector('input[data-day="' + d + '"][data-field="' + f + '"]'); };
+    var SECS = [['m', T('🌅 ጠዋት', '🌅 Morning'), ['StartTime', 'StartKm', 'EndKm', 'EndTime']], ['e', T('🌆 ማታ', '🌆 Evening'), ['StartTime', 'StartKm', 'EndKm', 'EndTime']], ['s', T('⭐ ልዩ ትእዛዝ', '⭐ Special'), ['OrderBy', 'Route', 'Time', 'StartKm', 'EndKm']]];
+    var NAMES = { StartTime: T('መነሻ ሰዓት', 'Start time'), StartKm: T('መነሻ ኪ.ሜ', 'Start km'), EndKm: T('መጨረሻ ኪ.ሜ', 'End km'), EndTime: T('መጨረሻ ሰዓት', 'End time'), OrderBy: T('ያዘዘው', 'Ordered by'), Route: T('ጉዞ', 'Route'), Time: T('ሰዓት', 'Time') };
+    function kmOf(d) {
+      return Math.round(['m', 'e', 's'].reduce(function (sum, p) { var a = src(d, p + 'StartKm'), b = src(d, p + 'EndKm'); var x = a && parseFloat(a.value), y = b && parseFloat(b.value); return sum + (y >= x ? y - x : 0); }, 0) * 10) / 10;
+    }
+    function refresh() {
+      $$('input[data-f]', box).forEach(function (i) { var s = src(i.dataset.d, i.dataset.f); if (s && i !== document.activeElement) i.value = s.value; });
+      $$('.fx-day', box).forEach(function (c) { var k = c.querySelector('.fx-km'); if (k && c.dataset.d) k.textContent = kmOf(c.dataset.d) + ' km'; });
+    }
+    function build() {
+      box.innerHTML = '';
+      Array.prototype.forEach.call(body.rows, function (tr, n) {
+        var d = n + 1, cell = tr.querySelector('.day-cell'); if (!cell) return;
+        var parts = cell.children, note = tr.querySelector('.note-tx'), has = !!src(d, 'mStartKm');
+        var c = document.createElement('div'); c.className = 'fx-day' + (tr.classList.contains('sunday-row') ? ' sun' : '') + (tr.classList.contains('today-row') ? ' now' : '') + (openDays[d] ? ' open' : '');
+        c.dataset.d = has ? d : '';
+        c.innerHTML = '<button type="button" class="fx-head" aria-expanded="' + !!openDays[d] + '"><span class="fx-num">' + d + '</span><span class="fx-t"></span>' + (has ? '<span class="fx-km"></span><span class="fx-arr">⌄</span>' : '') + '</button>';
+        var t = c.querySelector('.fx-t'); t.textContent = parts[0].textContent;
+        var sm = document.createElement('small'); sm.textContent = note ? note.textContent : parts[1].textContent; t.appendChild(sm);
+        if (has) {
+          var w = document.createElement('div'); w.className = 'fx-body'; var inner = document.createElement('div'); inner.className = 'fx-in-b'; w.appendChild(inner);
+          SECS.forEach(function (S) {
+            var sec = document.createElement('div'); sec.className = 'fx-sec fx-' + S[0]; sec.innerHTML = '<h4>' + S[1] + '</h4>';
+            S[2].forEach(function (f) {
+              var s = src(d, S[0] + f); if (!s) return;
+              var l = document.createElement('label'); l.textContent = NAMES[f];
+              var i = document.createElement('input'); i.type = 'text'; if (/Km/.test(f)) i.inputMode = 'decimal';
+              i.dataset.d = d; i.dataset.f = S[0] + f; i.value = s.value; i.disabled = s.disabled; l.appendChild(i); sec.appendChild(l);
+            });
+            inner.appendChild(sec);
+          });
+          c.appendChild(w);
+          c.querySelector('.fx-head').onclick = function () { openDays[d] = !openDays[d]; c.classList.toggle('open'); this.setAttribute('aria-expanded', !!openDays[d]); };
+        }
+        box.appendChild(c);
+      });
+      refresh();
+    }
+    ['input', 'change'].forEach(function (type) {
+      box.addEventListener(type, function (e) {
+        var i = e.target, s = i.dataset.f && src(i.dataset.d, i.dataset.f); if (!s) return;
+        s.value = i.value; s.dispatchEvent(new Event(type, { bubbles: true })); if (type === 'change') setTimeout(refresh, 0); else refresh();
+      });
+    });
+    function apply() {
+      var cards = view === 'cards'; host.classList.toggle('fx-cards', cards); box.style.display = cards ? '' : 'none';
+      tools.children[0].textContent = cards ? T('▦ ሠንጠረዥ አሳይ', '▦ Table view') : T('▤ ካርድ አሳይ', '▤ Card view');
+      tools.children[1].style.display = cards ? '' : 'none';
+      tools.children[1].textContent = T('↕ ሁሉንም ዘርጋ / ሰብስብ', '↕ Open / close all');
+      if (cards) build();
+    }
+    tools.onclick = function (e) {
+      var a = e.target.dataset.a; if (!a) return;
+      if (a === 'view') { view = view === 'cards' ? 'table' : 'cards'; try { localStorage.setItem('fws_view', view); } catch (x) {} apply(); }
+      else { var any = $$('.fx-day.open', box).length; $$('.fx-day', box).forEach(function (c) { if (!c.dataset.d) return; openDays[c.dataset.d] = !any; c.classList.toggle('open', !any); }); }
+    };
+    new MutationObserver(function () { if (view === 'cards') build(); }).observe(body, { childList: true });
+    apply();
+  }
+
   /* ================= 9. መጀመር ================= */
   function init() {
-    ballLogos(); startBackground(); addRoad(); startPolish(); tiltable(); reveal();
+    ballLogos(); startBackground(); addRoad(); startPolish(); dayCards(); loginPlus(); tiltable(); reveal();
     $$('.tab-btn').forEach(function (b) { b.addEventListener('click', function () { setTimeout(function () { reveal(); tiltable(); }, 80); }); });
-    new MutationObserver(function () { ballLogos(); tiltable(); reveal(); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { ballLogos(); loginPlus(); tiltable(); reveal(); }).observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
