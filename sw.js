@@ -1,6 +1,6 @@
 /* Fairway School Logbook - Service Worker
    ስሪት ሲቀይሩ VERSION ን ከ index.html ውስጥ ካለው APP_VERSION ጋር እኩል ያድርጉ። */
-const VERSION = 'v20';
+const VERSION = 'v22';
 const CACHE = 'fws-logbook-' + VERSION;
 const FILES = [
   './',
