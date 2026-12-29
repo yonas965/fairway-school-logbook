@@ -1,4 +1,4 @@
-/* Fairway School Logbook - fx.js (v27)
+/* Fairway School Logbook - fx.js (v28)
    ልዩ ግራፊክስ፦ የሚንቀሳቀስ ከዋክብት/ኦሮራ ዳራ · መስታወት (glass) ካርዶች · 3D ዘንበል ማለት ·
    የሚሮጥ አውቶቡስ ከመንገድ ጋር · ኮንፌቲ · ብርሃን የሚያበራ ታብ ባር ·
    ይህ ፋይል ብቻውን ነው፤ ችግር ካለ index.html ውስጥ ያለውን <script src="./fx.js"> መስመር ማጥፋት በቂ ነው። */
@@ -175,12 +175,29 @@
       '<g class="wheel"><circle cx="54" cy="32" r="6" fill="#0f172a"/><circle cx="54" cy="32" r="2.4" fill="#cbd5e1"/><path d="M54 27v10M49 32h10" stroke="#64748b" stroke-width="1"/></g></g></svg>';
   }
   function addRoad() {
-    if ($('#fxRoad')) return;
+    if ($('#fxHero')) return;
     var host = $('.topbar'); if (!host) return;
     var en = false; try { en = localStorage.getItem('fws_lang') === 'en'; } catch (e) {}
-    var r = document.createElement('div'); r.id = 'fxRoad';
-    r.innerHTML = '<div class="sun"></div><div class="hills"></div><div class="cap">' + (en ? 'Fairway School' : 'ፌርዌይ ስኩል') + '<small>' + (en ? 'Safe trips every day' : 'በየቀኑ ደህንነቱ የተጠበቀ ጉዞ') + '</small></div><div class="road"></div><div id="fxBus">' + busSvg() + '</div>';
+    var hr = new Date().getHours(), part = hr < 12 ? 0 : hr < 18 ? 1 : 2;
+    var r = document.createElement('div'); r.id = 'fxHero';
+    r.innerHTML = '<i class="fx-glow"></i><div class="fx-hi"><small></small><b></b><span></span></div>' +
+      '<div class="fx-ring"><svg viewBox="0 0 80 80"><defs><linearGradient id="fxG"><stop stop-color="#22d3ee"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><circle cx="40" cy="40" r="33"/><circle class="v" cx="40" cy="40" r="33" pathLength="100"/></svg><em></em></div>';
     host.after(r);
+    $('.fx-hi small', r).textContent = [en ? '☀️ Good morning' : '☀️ እንደምን አደሩ', en ? '🌤️ Good afternoon' : '🌤️ እንደምን ዋሉ', en ? '🌙 Good evening' : '🌙 እንደምን አመሹ'][part];
+    function update() {
+      var body = $('#logTableBody'); if (!body) return;
+      var cell = body.querySelector('.today-row .day-cell'), total = body.rows.length, done = 0;
+      Array.prototype.forEach.call(body.rows, function (tr) {
+        if (tr.querySelector('.note-cell:not(.soft)') || Array.prototype.some.call(tr.querySelectorAll('input[data-field$="EndKm"]'), function (i) { return i.value; })) done++;
+      });
+      $('.fx-hi b', r).textContent = cell ? cell.children[1].textContent : ($('#kpiMonthLabel') || {}).textContent || '';
+      $('.fx-hi span', r).textContent = cell ? cell.children[0].textContent : (en ? 'Safe trips' : 'መልካም ጉዞ');
+      $('em', r).innerHTML = done + '/' + total + '<small>' + (en ? 'days' : 'ቀናት') + '</small>';
+      $('.v', r).style.strokeDashoffset = 100 - (total ? done / total * 100 : 0);
+    }
+    update();
+    var body = $('#logTableBody');
+    if (body) { new MutationObserver(update).observe(body, { childList: true }); body.addEventListener('change', function () { setTimeout(update, 50); }); }
   }
 
   /* ================= 5. 3D ዘንበል (ስልክ ንክኪና መዳፊት) ================= */
@@ -352,6 +369,18 @@
   .fx-choice{grid-column:1/-1;padding:11px;border-radius:14px;border:1.5px dashed rgba(99,102,241,.5);background:var(--fx-card,#fff);color:inherit;font:800 .85rem inherit;font-family:inherit;cursor:pointer}
   .fx-in-b>.fx-choice{display:block;width:calc(100% - 24px);margin:0 12px 12px}
   #quickBar{z-index:1500!important}
+  #fxHero{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin:10px 0 4px;padding:18px 20px;border-radius:28px;color:#fff;background:linear-gradient(135deg,#0f172a,#312e81 55%,#831843);box-shadow:0 16px 40px rgba(49,46,129,.4)}
+  .fx-glow{position:absolute;width:180px;height:180px;border-radius:50%;background:#22d3ee;filter:blur(55px);opacity:.45;left:-40px;top:-60px;animation:fxOrb 6s ease-in-out infinite alternate}
+  .fx-hi{position:relative;flex:1}.fx-hi small{display:block;color:#fde68a;font-weight:700}.fx-hi b{display:block;font-size:1.55rem;line-height:1.5}.fx-hi span{opacity:.8;font-weight:600}
+  .fx-ring{position:relative;width:88px;height:88px;flex:none}.fx-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .fx-ring circle{fill:none;stroke:rgba(255,255,255,.15);stroke-width:8}.fx-ring .v{stroke:url(#fxG);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 5px #22d3ee)}
+  .fx-ring em{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-style:normal;font-weight:900}.fx-ring em small{display:block;font-size:.65rem;opacity:.75}
+  #fxMaster{display:flex;align-items:center;gap:14px;width:calc(100% - 24px);margin:12px;padding:18px 16px;border-radius:26px;border:2px solid transparent;color:#fff;font-family:inherit;text-align:left;cursor:pointer;
+    background:linear-gradient(120deg,#1d4ed8,#6d28d9) padding-box,conic-gradient(from var(--fxA,0deg),#22d3ee,#f472b6,#fbbf24,#22d3ee) border-box;animation:fxBorder 5s linear infinite;box-shadow:0 14px 34px rgba(79,70,229,.4)}
+  #fxMaster .fx-t{font-size:1.1rem}#fxMaster small{color:#c7d2fe}#fxMaster.open .fx-arr{transform:rotate(180deg)}
+  .fx-stack{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:1.7rem;background:rgba(255,255,255,.18);box-shadow:7px -5px 0 -2px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.4)}
+  #fxDays{animation:fxDrop .45s cubic-bezier(.2,.8,.2,1)}
+  @keyframes fxDrop{from{opacity:0;transform:translateY(-18px)}}
   .fx-tools{display:flex;gap:8px;padding:10px 12px 0}.fx-tools button{flex:1}
   .fx-cards table{display:none!important}
   @media print{#fxDays,.fx-tools{display:none!important}.fx-cards table{display:table!important}}`;
@@ -380,7 +409,11 @@
     var box = document.createElement('div'); box.id = 'fxDays';
     var tools = document.createElement('div'); tools.className = 'fx-tools';
     tools.innerHTML = '<button type="button" class="btn" data-a="view"></button><button type="button" class="btn btn-outline" data-a="all"></button>';
-    host.before(tools, box);
+    var master = document.createElement('button'); master.type = 'button'; master.id = 'fxMaster';
+    var monthOpen = false;
+    master.innerHTML = '<span class="fx-stack">🗓️</span><span class="fx-t">' + T('የወሩ ጉዞ ማህደር', 'Monthly trip journal') + '<small></small></span><span class="fx-arr">⌄</span>';
+    master.onclick = function () { monthOpen = !monthOpen; apply(); };
+    host.before(master, tools, box);
     var src = function (d, f) { return body.querySelector('input[data-day="' + d + '"][data-field="' + f + '"]'); };
     var SECS = [['m', T('🌅 ጠዋት', '🌅 Morning'), ['StartTime', 'StartKm', 'EndKm', 'EndTime']], ['e', T('🌆 ማታ', '🌆 Evening'), ['StartTime', 'StartKm', 'EndKm', 'EndTime']], ['s', T('⭐ ልዩ ትእዛዝ', '⭐ Special'), ['OrderBy', 'Route', 'Time', 'StartKm', 'EndKm']]];
     var NAMES = { StartTime: T('መነሻ ሰዓት', 'Start time'), StartKm: T('መነሻ ኪ.ሜ', 'Start km'), EndKm: T('መጨረሻ ኪ.ሜ', 'End km'), EndTime: T('መጨረሻ ሰዓት', 'End time'), OrderBy: T('ያዘዘው', 'Ordered by'), Route: T('ጉዞ', 'Route'), Time: T('ሰዓት', 'Time') };
@@ -438,7 +471,11 @@
         if (note && !has) c.querySelector('.fx-head').onclick = function () { poke(d, false); };
         box.appendChild(c);
       });
-      refresh();
+      refresh(); sub();
+    }
+    function sub() {
+      var n = $$('.fx-day', box).filter(function (c) { return !c.dataset.d || kmOf(c.dataset.d) > 0; }).length;
+      master.querySelector('small').textContent = n + ' / ' + body.rows.length + T(' ቀናት ተመዝግበዋል · ', ' days recorded · ') + (monthOpen ? T('ለመሰብሰብ ይንኩ', 'tap to close') : T('ለማየት ይንኩ', 'tap to open'));
     }
     ['input', 'change'].forEach(function (type) {
       box.addEventListener(type, function (e) {
@@ -447,9 +484,10 @@
       });
     });
     function apply() {
-      var cards = view === 'cards'; host.classList.toggle('fx-cards', cards); box.style.display = cards ? '' : 'none';
+      var cards = view === 'cards'; host.classList.toggle('fx-cards', cards); box.style.display = cards && monthOpen ? '' : 'none';
+      master.style.display = cards ? '' : 'none'; master.classList.toggle('open', monthOpen); master.setAttribute('aria-expanded', monthOpen);
       tools.children[0].textContent = cards ? T('▦ ሠንጠረዥ አሳይ', '▦ Table view') : T('▤ ካርድ አሳይ', '▤ Card view');
-      tools.children[1].style.display = cards ? '' : 'none';
+      tools.children[1].style.display = cards && monthOpen ? '' : 'none';
       tools.children[1].textContent = T('↕ ሁሉንም ዘርጋ / ሰብስብ', '↕ Open / close all');
       if (cards) build();
     }
