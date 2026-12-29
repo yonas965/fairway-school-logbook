@@ -1,4 +1,4 @@
-/* Fairway School Logbook - fx.js (v24)
+/* Fairway School Logbook - fx.js (v27)
    ልዩ ግራፊክስ፦ የሚንቀሳቀስ ከዋክብት/ኦሮራ ዳራ · መስታወት (glass) ካርዶች · 3D ዘንበል ማለት ·
    የሚሮጥ አውቶቡስ ከመንገድ ጋር · ኮንፌቲ · ብርሃን የሚያበራ ታብ ባር ·
    ይህ ፋይል ብቻውን ነው፤ ችግር ካለ index.html ውስጥ ያለውን <script src="./fx.js"> መስመር ማጥፋት በቂ ነው። */
@@ -349,6 +349,9 @@
   .fx-sec label{font-size:.7rem;font-weight:700;color:#64748b;min-width:0}
   .fx-sec input{width:100%;box-sizing:border-box;padding:11px;border-radius:12px;border:1px solid rgba(99,102,241,.25);font:700 1rem inherit;font-family:inherit;background:#fff;color:#0f172a}
   .fx-m{background:rgba(56,189,248,.13)}.fx-e{background:rgba(167,139,250,.15)}.fx-s{background:rgba(251,191,36,.16)}
+  .fx-choice{grid-column:1/-1;padding:11px;border-radius:14px;border:1.5px dashed rgba(99,102,241,.5);background:var(--fx-card,#fff);color:inherit;font:800 .85rem inherit;font-family:inherit;cursor:pointer}
+  .fx-in-b>.fx-choice{display:block;width:calc(100% - 24px);margin:0 12px 12px}
+  #quickBar{z-index:1500!important}
   .fx-tools{display:flex;gap:8px;padding:10px 12px 0}.fx-tools button{flex:1}
   .fx-cards table{display:none!important}
   @media print{#fxDays,.fx-tools{display:none!important}.fx-cards table{display:table!important}}`;
@@ -381,6 +384,12 @@
     var src = function (d, f) { return body.querySelector('input[data-day="' + d + '"][data-field="' + f + '"]'); };
     var SECS = [['m', T('🌅 ጠዋት', '🌅 Morning'), ['StartTime', 'StartKm', 'EndKm', 'EndTime']], ['e', T('🌆 ማታ', '🌆 Evening'), ['StartTime', 'StartKm', 'EndKm', 'EndTime']], ['s', T('⭐ ልዩ ትእዛዝ', '⭐ Special'), ['OrderBy', 'Route', 'Time', 'StartKm', 'EndKm']]];
     var NAMES = { StartTime: T('መነሻ ሰዓት', 'Start time'), StartKm: T('መነሻ ኪ.ሜ', 'Start km'), EndKm: T('መጨረሻ ኪ.ሜ', 'End km'), EndTime: T('መጨረሻ ሰዓት', 'End time'), OrderBy: T('ያዘዘው', 'Ordered by'), Route: T('ጉዞ', 'Route'), Time: T('ሰዓት', 'Time') };
+    function poke(d, special) {
+      var cell = body.querySelector('[data-merged="' + d + '"]' + (special ? '[data-kind="s"]' : ':not([data-kind])'));
+      if (cell) { cell.click(); return; }
+      var i = src(d, special ? 'sRoute' : 'mStartKm'); if (i) i.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    }
+    function choice(text, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'fx-choice'; b.textContent = text; b.onclick = fn; return b; }
     function kmOf(d) {
       return Math.round(['m', 'e', 's'].reduce(function (sum, p) { var a = src(d, p + 'StartKm'), b = src(d, p + 'EndKm'); var x = a && parseFloat(a.value), y = b && parseFloat(b.value); return sum + (y >= x ? y - x : 0); }, 0) * 10) / 10;
     }
@@ -408,11 +417,25 @@
               var i = document.createElement('input'); i.type = 'text'; if (/Km/.test(f)) i.inputMode = 'decimal';
               i.dataset.d = d; i.dataset.f = S[0] + f; i.value = s.value; i.disabled = s.disabled; l.appendChild(i); sec.appendChild(l);
             });
+            var st = src(d, S[0] + 'StartTime');
+            if (st && !st.disabled) sec.appendChild(choice(S[0] === 'm' ? T('🚫 ጠዋት የለም', '🚫 No morning run') : T('🚫 ማታ የለም', '🚫 No evening run'), function () {
+              st.value = st.value === 'የለም' ? '' : 'የለም';
+              st.dispatchEvent(new Event('input', { bubbles: true })); st.dispatchEvent(new Event('change', { bubbles: true })); refresh();
+            }));
+            if (S[0] === 's') {
+              var sn = body.querySelector('[data-merged="' + d + '"][data-kind="s"]');
+              var free = ['OrderBy', 'Route', 'Time', 'StartKm', 'EndKm'].every(function (f) { var x = src(d, 's' + f); return !x || !x.value; });
+              if (sn) { var p = document.createElement('b'); p.style.gridColumn = '1/-1'; p.textContent = sn.textContent; sec.appendChild(p); }
+              if (free) sec.appendChild(choice(T('📋 የልዩ ትእዛዝ ምርጫዎች', '📋 Special order choices'), function () { poke(d, true); }));
+            }
             inner.appendChild(sec);
           });
+          var none = !['mEndKm', 'eEndKm', 'sEndKm'].some(function (f) { var x = src(d, f); return x && x.value; });
+          if (none && !src(d, 'mStartKm').disabled) inner.prepend(choice(T('📋 ትምህርት ዝግ · ዕረፍት · በዓል …', '📋 No school · Day off · Holiday …'), function () { poke(d, false); }));
           c.appendChild(w);
           c.querySelector('.fx-head').onclick = function () { openDays[d] = !openDays[d]; c.classList.toggle('open'); this.setAttribute('aria-expanded', !!openDays[d]); };
         }
+        if (note && !has) c.querySelector('.fx-head').onclick = function () { poke(d, false); };
         box.appendChild(c);
       });
       refresh();
@@ -439,9 +462,40 @@
     apply();
   }
 
+  /* ================= v27፦ ዘመናዊ PIN ገጽ ================= */
+  var v27 = document.createElement('style');
+  v27.textContent = `
+  #pinOverlay{background:linear-gradient(135deg,#060a1f,#1e2a6b,#4c1d95,#0e7490)!important;background-size:300% 300%!important;animation:fxFlowBg 12s ease infinite;overflow-y:auto}
+  @keyframes fxFlowBg{50%{background-position:100% 100%}}
+  #pinOverlay .pin-card{margin:auto;padding:24px 20px!important;border-radius:36px!important;color:#fff;border:2px solid transparent!important;
+    background:linear-gradient(#0f1538,#0f1538) padding-box,conic-gradient(from var(--fxA,0deg),#22d3ee,#a78bfa,#f472b6,#fbbf24,#22d3ee) border-box!important;
+    animation:fxBorder 5s linear infinite;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 70px rgba(124,58,237,.45)!important}
+  #pinOverlay .pin-card h2,#pinOverlay .pin-card p{color:#fff!important}
+  #pinOverlay .fx-pinlogo{display:block;width:104px;height:104px;margin:0 auto 6px;border-radius:50%;background:#fff}
+  #pinDots>*{width:18px!important;height:18px!important;border-color:#67e8f9!important;transition:transform .2s,background .2s,box-shadow .2s}
+  #pinDots>.filled,#pinDots>.active{background:#22d3ee!important;box-shadow:0 0 18px 4px rgba(34,211,238,.8);transform:scale(1.25)}
+  #pinOverlay .pin-key{background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.05))!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)!important;font-size:1.5rem;width:72px;height:72px;justify-self:center}
+  #pinOverlay .pin-key:active{background:linear-gradient(135deg,#22d3ee,#a78bfa)!important;box-shadow:0 0 30px rgba(34,211,238,.8)!important}
+  #pinClearKey,#pinBackKey{font-size:1rem!important}
+  #pinOverlay .pin-forgot{color:#a5f3fc!important}
+  #pinOverlay .pin-reset input{background:#fff;color:#0f172a}
+  #pinOverlay .pin-reset-go{background:linear-gradient(90deg,#2563eb,#7c3aed)}
+  #pinError:not(:empty){animation:fxShake .4s}
+  @keyframes fxShake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+  body:has(#pinOverlay.open) #quickBar{display:none!important}`;
+  document.head.appendChild(v27);
+  function pinPlus() {
+    var card = $('#pinOverlay .pin-card'); if (!card || $('.fx-pinlogo', card)) return;
+    var h = $('h2', card); if (!h) return;
+    var img = document.createElement('img'); img.src = './logo.png'; img.alt = ''; img.className = 'fx-pinlogo';
+    var icon = h.previousElementSibling; if (icon) icon.style.display = 'none';
+    var w = document.createElement('div'); w.style.textAlign = 'center';
+    var ball = document.createElement('i'); ball.className = 'fx-ball'; ball.appendChild(img); w.appendChild(ball); h.before(w);
+  }
+
   /* ================= 9. መጀመር ================= */
   function init() {
-    ballLogos(); startBackground(); addRoad(); startPolish(); dayCards(); loginPlus(); tiltable(); reveal();
+    ballLogos(); startBackground(); addRoad(); startPolish(); dayCards(); loginPlus(); pinPlus(); tiltable(); reveal();
     $$('.tab-btn').forEach(function (b) { b.addEventListener('click', function () { setTimeout(function () { reveal(); tiltable(); }, 80); }); });
     new MutationObserver(function () { ballLogos(); loginPlus(); tiltable(); reveal(); }).observe(document.body, { childList: true, subtree: true });
   }
