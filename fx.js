@@ -1,4 +1,4 @@
-/* Fairway School Logbook - fx.js (v30)
+/* Fairway School Logbook - fx.js (v31)
    ልዩ ግራፊክስ፦ የሚንቀሳቀስ ከዋክብት/ኦሮራ ዳራ · መስታወት (glass) ካርዶች · 3D ዘንበል ማለት ·
    የሚሮጥ አውቶቡስ ከመንገድ ጋር · ኮንፌቲ · ብርሃን የሚያበራ ታብ ባር ·
    ይህ ፋይል ብቻውን ነው፤ ችግር ካለ index.html ውስጥ ያለውን <script src="./fx.js"> መስመር ማጥፋት በቂ ነው። */
@@ -415,8 +415,8 @@
     master.onclick = function () { monthOpen = !monthOpen; apply(); };
     host.before(master, tools, box);
     var src = function (d, f) { return body.querySelector('input[data-day="' + d + '"][data-field="' + f + '"]'); };
-    var SECS = [['m', T('🌅 ጠዋት', '🌅 Morning'), ['StartTime', 'StartKm', 'EndKm', 'EndTime']], ['e', T('🌆 ማታ', '🌆 Evening'), ['StartTime', 'StartKm', 'EndKm', 'EndTime']], ['s', T('⭐ ልዩ ትእዛዝ', '⭐ Special'), ['OrderBy', 'Route', 'Time', 'StartKm', 'EndKm']]];
-    var NAMES = { StartTime: T('መነሻ ሰዓት', 'Start time'), StartKm: T('መነሻ ኪ.ሜ', 'Start km'), EndKm: T('መጨረሻ ኪ.ሜ', 'End km'), EndTime: T('መጨረሻ ሰዓት', 'End time'), OrderBy: T('ያዘዘው', 'Ordered by'), Route: T('ጉዞ', 'Route'), Time: T('ሰዓት', 'Time') };
+    var SECS = [['m', T('🌅 ጠዋት', '🌅 Morning'), ['StartTime', 'StartKm', 'EndKm', 'EndTime']], ['e', T('🌆 ማታ', '🌆 Evening'), ['StartTime', 'StartKm', 'EndKm', 'EndTime']], ['s', T('⭐ ልዩ ትእዛዝ', '⭐ Special'), ['OrderBy', 'Route', 'Reason', 'Time', 'StartKm', 'EndKm']]];
+    var NAMES = { StartTime: T('መነሻ ሰዓት', 'Start time'), StartKm: T('መነሻ ኪ.ሜ', 'Start km'), EndKm: T('መጨረሻ ኪ.ሜ', 'End km'), EndTime: T('መጨረሻ ሰዓት', 'End time'), OrderBy: T('ያዘዘው', 'Ordered by'), Route: T('ጉዞ', 'Route'), Reason: T('የጉዞ ምክንያት', 'Trip reason'), Time: T('ሰዓት', 'Time') };
     function poke(d, special) {
       var cell = body.querySelector('[data-merged="' + d + '"]' + (special ? '[data-kind="s"]' : ':not([data-kind])'));
       if (cell) { cell.click(); return; }
@@ -457,7 +457,7 @@
             }));
             if (S[0] === 's') {
               var sn = body.querySelector('[data-merged="' + d + '"][data-kind="s"]');
-              var free = ['OrderBy', 'Route', 'Time', 'StartKm', 'EndKm'].every(function (f) { var x = src(d, 's' + f); return !x || !x.value; });
+              var free = ['OrderBy', 'Route', 'Reason', 'Time', 'StartKm', 'EndKm'].every(function (f) { var x = src(d, 's' + f); return !x || !x.value; });
               if (sn) { var p = document.createElement('b'); p.style.gridColumn = '1/-1'; p.textContent = sn.textContent; sec.appendChild(p); }
               if (free) sec.appendChild(choice(T('📋 የልዩ ትእዛዝ ምርጫዎች', '📋 Special order choices'), function () { poke(d, true); }));
             }
