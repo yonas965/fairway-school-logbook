@@ -1,4 +1,4 @@
-/* Fairway School Logbook - fx.js (v20)
+/* Fairway School Logbook - fx.js (v21)
    ልዩ ግራፊክስ፦ የሚንቀሳቀስ ከዋክብት/ኦሮራ ዳራ · መስታወት (glass) ካርዶች · 3D ዘንበል ማለት ·
    የሚሮጥ አውቶቡስ ከመንገድ ጋር · ኮንፌቲ · ብርሃን የሚያበራ ታብ ባር ·
    ይህ ፋይል ብቻውን ነው፤ ችግር ካለ index.html ውስጥ ያለውን <script src="./fx.js"> መስመር ማጥፋት በቂ ነው። */
@@ -256,7 +256,7 @@
   function ballLogos() {
     $$('.brand-logo img, #splash img, #fwsLogin img').forEach(function (img) {
       if (img.parentElement.classList.contains('fx-ball')) return;
-      var w = document.createElement('span'); w.className = 'fx-ball';
+      var w = document.createElement('i'); w.className = 'fx-ball';
       img.parentNode.insertBefore(w, img); w.appendChild(img);
     });
   }
