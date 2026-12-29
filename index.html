@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ፌርዌይ ስኩል">
-<title>ፌርዌይ ስኩል - የተሽከርካሪ እንቅስቃሴ መመዝገቢያ v30</title>
+<title>ፌርዌይ ስኩል - የተሽከርካሪ እንቅስቃሴ መመዝገቢያ v31</title>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('fws_theme')}catch(e){}
 if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
@@ -234,7 +234,7 @@ document.documentElement.setAttribute('data-theme',t)})();
   .lock-badge.locked { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
 
   .table-scroll { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; }
-  table.log-table { width: 100%; min-width: 1220px; border-collapse: collapse; font-size: 0.78rem; table-layout: fixed; }
+  table.log-table { width: 100%; min-width: 1350px; border-collapse: collapse; font-size: 0.78rem; table-layout: fixed; }
   table.log-table th, table.log-table td { border: 1px solid #cbd5e1; text-align: center; vertical-align: middle; padding: 0; }
   table.log-table thead th { padding: 6px 3px; font-weight: 700; line-height: 1.2; }
 
@@ -691,6 +691,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
     .pr-sig { flex:1; border:1px solid #94a3b8; border-top:3px solid #12336b; border-radius:4px; padding:5px 9px; display:flex; flex-direction:column; justify-content:space-between; gap:7px; }
     .pr-stamp { width:20mm; height:20mm; margin-right:1mm; box-sizing:border-box; border:1.5px dashed #64748b; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#64748b; }
     table.print-table tbody tr { height:7.1mm; }
+.print-table { font-size: 6.9pt; } .print-table td { word-break: break-word; line-height: 1.15; }
   }
 </style>
 </head>
@@ -742,7 +743,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
       <div class="brand">
         <div class="brand-icon brand-logo" aria-hidden="true"><img src="./logo.png" alt="" width="44" height="44"></div>
         <div class="brand-text">
-          <h1>ፌርዌይ ስኩል <span class="v-badge">v30</span></h1>
+          <h1>ፌርዌይ ስኩል <span class="v-badge">v31</span></h1>
           <p><span class="offline-dot"></span><span id="offlineLabel">Offline Ready</span></p>
         </div>
       </div>
@@ -869,7 +870,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
               <th rowspan="2" class="sticky-col th-date">ቀን</th>
               <th colspan="5" class="th-m-grp">ጠዋት ሰርቪስ (1ኛ - 3ኛ ዙር)</th>
               <th colspan="5" class="th-e-grp">ማታ ሰርቪስ (1ኛ - 3ኛ ዙር)</th>
-              <th colspan="6" class="th-s-grp">ከሰርቪስ ውጪ ልዩ ትእዛዞች</th>
+              <th colspan="7" class="th-s-grp">ከሰርቪስ ውጪ ልዩ ትእዛዞች</th>
               <th rowspan="2" class="th-t-grp">የዕለቱ ጠቅላላ<br>ኪ.ሜ ድምር</th>
             </tr>
             <tr>
@@ -885,6 +886,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
               <th class="th-e-sub" style="width:60px;">ጠቅላላ<br>ድምር</th>
               <th class="th-s-sub" style="width:105px;">ትእዛዝ የሰጠው<br>ኃላፊ ስም</th>
               <th class="th-s-sub" style="width:125px;">መነሻ ቦታ →<br>መዳረሻ/መመለሻ</th>
+              <th class="th-s-sub" style="width:130px;">የጉዞ<br>ምክንያት</th>
               <th class="th-s-sub" style="width:82px;">ሰዓት<br>(መነሻ/መድረሻ)</th>
               <th class="th-s-sub" style="width:66px;">መነሻ<br>ኪ.ሜ</th>
               <th class="th-s-sub" style="width:66px;">መጨረሻ<br>ኪ.ሜ</th>
@@ -1287,7 +1289,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
   const KEY_PIN_HASH = V2_PREFIX + 'pin_hash';
   const KEY_LAST_BACKUP = V2_PREFIX + 'last_backup';
   const KEY_BACKUP_SNOOZE = V2_PREFIX + 'backup_snooze';
-  const APP_VERSION = 'v30';
+  const APP_VERSION = 'v31';
 
   const state = {
     vehicles: [],
@@ -1451,7 +1453,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
   function hasTrip(r) { return !!(r.mEndKm || r.eEndKm || r.sEndKm); }
   function autoNoOrder() { try { return localStorage.getItem('fws_auto_noorder') !== '0'; } catch (e) { return true; } }
   function specialNote(r) {
-    if (r.sOrderBy || r.sRoute || r.sTime || r.sStartKm || r.sEndKm || r.sStatus === 'write') return '';
+    if (r.sOrderBy || r.sRoute || r.sReason || r.sTime || r.sStartKm || r.sEndKm || r.sStatus === 'write') return '';
     if (r.sStatus) return r.sStatus;
     return autoNoOrder() && (r.mEndKm || r.eEndKm) ? 'ልዩ ትእዛዝ የለም' : '';
   }
@@ -1473,7 +1475,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
       html += '<tr class="' + (isSun ? 'sunday-row' : 'weekday-row') + (isToday ? ' today-row' : '') + '">' +
         '<td class="sticky-col day-cell"><div>' + ETH_WEEKDAYS[wdIdx] + '</div><div>' + mName + ' ' + day + '</div></td>';
       if (r.status && !hasTrip(r)) {
-        html += '<td colspan="17" class="note-cell" data-merged="' + day + '"><span class="note-tx">' + esc(r.status) + '</span></td></tr>';
+        html += '<td colspan="18" class="note-cell" data-merged="' + day + '"><span class="note-tx">' + esc(r.status) + '</span></td></tr>';
         continue;
       }
       html +=
@@ -1488,9 +1490,10 @@ table.data-table th, table.data-table td { white-space: nowrap; }
         '<td><input ' + dis + ' class="log-input" data-day="' + day + '" data-field="eEndTime" type="text" value="' + esc(r.eEndTime) + '"></td>' +
         '<td class="calc-cell" id="ce-' + day + '"></td>';
       const note = specialNote(r);
-      html += note ? '<td colspan="6" class="note-cell soft" data-merged="' + day + '" data-kind="s"><span class="note-tx">' + esc(note) + '</span></td>' :
+      html += note ? '<td colspan="7" class="note-cell soft" data-merged="' + day + '" data-kind="s"><span class="note-tx">' + esc(note) + '</span></td>' :
         '<td><input ' + dis + ' class="log-input text-left" data-day="' + day + '" data-field="sOrderBy" type="text" value="' + esc(r.sOrderBy) + '"></td>' +
         '<td><input ' + dis + ' class="log-input text-left" data-day="' + day + '" data-field="sRoute" type="text" value="' + esc(r.sRoute) + '"></td>' +
+        '<td><input ' + dis + ' class="log-input text-left" data-day="' + day + '" data-field="sReason" type="text" placeholder="ለምን?" value="' + esc(r.sReason) + '"></td>' +
         '<td><input ' + dis + ' class="log-input" data-day="' + day + '" data-field="sTime" type="text" value="' + esc(r.sTime) + '"></td>' +
         '<td><input ' + dis + ' class="log-input" data-day="' + day + '" data-field="sStartKm" type="number" min="0" inputmode="decimal" step="0.1" value="' + esc(r.sStartKm) + '"></td>' +
         '<td><input ' + dis + ' class="log-input" data-day="' + day + '" data-field="sEndKm" type="number" min="0" inputmode="decimal" step="0.1" value="' + esc(r.sEndKm) + '"></td>' +
@@ -1757,19 +1760,19 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
       const note = r.status ? esc(r.status) : '';
       const dayHead = '<td style="background:' + (isSun ? '#e11d48' : '#f1f5f9') + ';color:' + (isSun ? '#fff' : '#0f172a') + ';font-weight:700;">' + ETH_WEEKDAYS[wd] + '<br>' + mName + ' ' + d + (note && hasAny ? '<br><small>' + note + '</small>' : '') + '</td>';
       const sNote = specialNote(r);
-      if (note && !hasAny) { rowsHtml += '<tr>' + dayHead + '<td colspan="17" style="background:#e5e7eb;color:#374151;font-weight:700;text-align:center;">' + note + '</td></tr>'; continue; }
+      if (note && !hasAny) { rowsHtml += '<tr>' + dayHead + '<td colspan="18" style="background:#e5e7eb;color:#374151;font-weight:700;text-align:center;">' + note + '</td></tr>'; continue; }
       rowsHtml += '<tr style="background:' + (isSun ? '#fff1f2' : '#f8fafc') + ';">' +
         dayHead +
         '<td>' + esc(r.mStartTime) + '</td><td>' + esc(r.mStartKm) + '</td><td>' + esc(r.mEndKm) + '</td><td>' + esc(r.mEndTime) + '</td><td style="font-weight:700;">' + (md !== null ? fmtNum(md) : '') + '</td>' +
         '<td>' + esc(r.eStartTime) + '</td><td>' + esc(r.eStartKm) + '</td><td>' + esc(r.eEndKm) + '</td><td>' + esc(r.eEndTime) + '</td><td style="font-weight:700;">' + (ed !== null ? fmtNum(ed) : '') + '</td>' +
-        (sNote ? '<td colspan="6" style="text-align:center;color:#6b7280;">' + esc(sNote) + '</td>' :
-        '<td style="text-align:left;padding-left:2px;">' + esc(r.sOrderBy) + '</td><td style="text-align:left;padding-left:2px;">' + esc(r.sRoute) + '</td>' +
+        (sNote ? '<td colspan="7" style="text-align:center;color:#6b7280;">' + esc(sNote) + '</td>' :
+        '<td style="text-align:left;padding-left:2px;">' + esc(r.sOrderBy) + '</td><td style="text-align:left;padding-left:2px;">' + esc(r.sRoute) + '</td><td style="text-align:left;padding-left:2px;">' + esc(r.sReason) + '</td>' +
         '<td>' + esc(r.sTime) + '</td><td>' + esc(r.sStartKm) + '</td><td>' + esc(r.sEndKm) + '</td><td style="font-weight:700;">' + (sd !== null ? fmtNum(sd) : '') + '</td>') +
         '<td style="background:' + (isSun ? '#ffe4e6' : '#ecfdf5') + ';color:' + (isSun ? '#9f1239' : '#065f46') + ';font-weight:700;">' + (hasAny ? fmtNum(sum) : '') + '</td></tr>';
     }
     return '<section class="print-sheet">' + pBanner('ፌርዌይ ስኩል — የወር መዝገብ', mName + ' ' + state.year + ' ዓ.ም (ከ' + sD + '–' + eD + ')') +
-      '<table class="print-table"><thead><tr style="color:#fff;"><th rowspan="2" style="background:#1e293b;width:8.5%">ቀን</th><th colspan="5" style="background:#0369a1;">ጠዋት ሰርቪስ</th><th colspan="5" style="background:#4338ca;">ማታ ሰርቪስ</th><th colspan="6" style="background:#b45309;">ልዩ ትእዛዞች</th><th rowspan="2" style="background:#047857;width:6%">ድምር</th></tr>' +
-      '<tr style="font-size:6.8pt;"><th style="background:#e0f2fe;">ሰዓት</th><th style="background:#e0f2fe;">መነሻ</th><th style="background:#e0f2fe;">መጨረሻ</th><th style="background:#e0f2fe;">ሰዓት</th><th style="background:#bae6fd;">ድምር</th><th style="background:#e0e7ff;">ሰዓት</th><th style="background:#e0e7ff;">መነሻ</th><th style="background:#e0e7ff;">መጨረሻ</th><th style="background:#e0e7ff;">ሰዓት</th><th style="background:#c7d2fe;">ድምር</th><th style="background:#fef3c7;">ኃላፊ</th><th style="background:#fef3c7;">መስመር</th><th style="background:#fef3c7;">ሰዓት</th><th style="background:#fef3c7;">መነሻ</th><th style="background:#fef3c7;">መጨረሻ</th><th style="background:#fde68a;">ድምር</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+      '<table class="print-table"><thead><tr style="color:#fff;"><th rowspan="2" style="background:#1e293b;width:7.5%">ቀን</th><th colspan="5" style="background:#0369a1;">ጠዋት ሰርቪስ</th><th colspan="5" style="background:#4338ca;">ማታ ሰርቪስ</th><th colspan="7" style="background:#b45309;">ልዩ ትእዛዞች</th><th rowspan="2" style="background:#047857;width:6%">ድምር</th></tr>' +
+      '<tr style="font-size:6.8pt;"><th style="background:#e0f2fe;">ሰዓት</th><th style="background:#e0f2fe;">መነሻ</th><th style="background:#e0f2fe;">መጨረሻ</th><th style="background:#e0f2fe;">ሰዓት</th><th style="background:#bae6fd;">ድምር</th><th style="background:#e0e7ff;">ሰዓት</th><th style="background:#e0e7ff;">መነሻ</th><th style="background:#e0e7ff;">መጨረሻ</th><th style="background:#e0e7ff;">ሰዓት</th><th style="background:#c7d2fe;">ድምር</th><th style="background:#fef3c7;">ኃላፊ</th><th style="background:#fef3c7;">መስመር</th><th style="background:#fef3c7;">ምክንያት</th><th style="background:#fef3c7;">ሰዓት</th><th style="background:#fef3c7;">መነሻ</th><th style="background:#fef3c7;">መጨረሻ</th><th style="background:#fde68a;">ድምር</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
       (showFooter ? ('<div style="margin-top:8px;background:#047857;color:#fff;padding:6px 12px;border-radius:4px;display:flex;justify-content:space-between;font-weight:700;"><span>የወሩ ጠቅላላ ኪ.ሜ ድምር፦</span><span>' + $('footerGrandTotal').textContent + ' ኪ.ሜ</span></div>' + pSigs()) : '') + '</section>';
   }
   function buildFuelSheet() {
@@ -1889,11 +1892,11 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
 
   function exportCSV() {
     const mName = ETH_MONTHS[state.month - 1], td = getMonthDays(state.year, state.month);
-    const lines = ['Day,Weekday,MorningKm,EveningKm,SpecialKm,DailyTotalKm,SpecialRoute'];
+    const lines = ['Day,Weekday,MorningKm,EveningKm,SpecialKm,DailyTotalKm,SpecialRoute,TripReason'];
     for (let d = 1; d <= td; d++) {
       const r = state.rows[d] || {};
       const md = calcDiff(r.mStartKm, r.mEndKm).diff || 0, ed = calcDiff(r.eStartKm, r.eEndKm).diff || 0, sd = calcDiff(r.sStartKm, r.sEndKm).diff || 0;
-      lines.push([d, ETH_WEEKDAYS[getWeekdayIndex(state.year, state.month, d)], md, ed, sd, md + ed + sd, '"' + String(r.sRoute || '').replace(/"/g, '""') + '"'].join(','));
+      lines.push([d, ETH_WEEKDAYS[getWeekdayIndex(state.year, state.month, d)], md, ed, sd, md + ed + sd, '"' + String(r.sRoute || '').replace(/"/g, '""') + '"', '"' + String(r.sReason || '').replace(/"/g, '""') + '"'].join(','));
     }
     const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob), a = document.createElement('a');
