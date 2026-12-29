@@ -171,8 +171,14 @@
     var body = '', title = '';
     if (kind === 'trip') {
       title = '🚌 ' + T('የዛሬ ጉዞ', "Today's trip");
-      body = '<div class="qa-grid"><select id="qaPart" class="field-input"><option value="m">' + T('ጠዋት', 'Morning') + '</option><option value="e">' + T('ማታ', 'Evening') + '</option><option value="s">' + T('ልዩ ትእዛዝ', 'Special') + '</option></select><div></div>' +
-        '<input id="qaS" type="number" inputmode="decimal" class="field-input" placeholder="' + T('መነሻ ኪ.ሜ', 'Start km') + '"><input id="qaE" type="number" inputmode="decimal" class="field-input" placeholder="' + T('መጨረሻ ኪ.ሜ', 'End km') + '"></div>';
+      body = '<div class="qa-grid"><select id="qaPart" class="field-input" style="grid-column:1/-1"><option value="m">' + T('ጠዋት', 'Morning') + '</option><option value="e">' + T('ማታ', 'Evening') + '</option><option value="s">' + T('ልዩ ትእዛዝ', 'Special') + '</option></select>' +
+        '<b style="grid-column:1/-1">🟢 ' + T('መነሻ', 'Start') + '</b>' +
+        '<input id="qaST" type="text" class="field-input" placeholder="' + T('መነሻ ሰዓት', 'Start time') + '"><button type="button" class="btn btn-outline qa-now" data-for="qaST">🕒 ' + T('አሁን', 'Now') + '</button>' +
+        '<input id="qaS" type="number" inputmode="decimal" class="field-input" style="grid-column:1/-1" placeholder="' + T('መነሻ ኪ.ሜ', 'Start km') + '">' +
+        '<b class="qa-end" style="grid-column:1/-1">🏁 ' + T('መጨረሻ (በኋላ መሙላት ይቻላል)', 'End (can be filled later)') + '</b>' +
+        '<input id="qaET" type="text" class="field-input" placeholder="' + T('መጨረሻ ሰዓት', 'End time') + '"><button type="button" class="btn btn-outline qa-now" data-for="qaET">🕒 ' + T('አሁን', 'Now') + '</button>' +
+        '<input id="qaE" type="number" inputmode="decimal" class="field-input" style="grid-column:1/-1" placeholder="' + T('መጨረሻ ኪ.ሜ', 'End km') + '">' +
+        '</div>';
     } else if (kind === 'fuel') {
       title = '⛽ ' + T('ነዳጅ', 'Fuel');
       body = '<div class="qa-grid"><select id="qaType" class="field-input"><option value="ናፍታ">' + T('ናፍታ', 'Diesel') + '</option><option value="ቤንዚን">' + T('ቤንዚን', 'Petrol') + '</option></select><input id="qaKm" type="number" inputmode="decimal" class="field-input" placeholder="' + T('ኪ.ሜ ንባብ', 'Odometer') + '">' +
@@ -187,6 +193,27 @@
     document.body.appendChild(m);
     m.onclick = function (e) { if (e.target === m) m.remove(); };
     $('#qaCancel').onclick = function () { m.remove(); };
+    if (kind === 'trip') {
+      var rows = jget(P() + 'log_' + td.y + '_' + pad(td.m), {});
+      var fill = function () {
+        var p = $('#qaPart').value, r = rows[td.d] || {}, special = p === 's';
+        $('#qaST').value = r[special ? 'sTime' : p + 'StartTime'] || '';
+        $('#qaS').value = r[p + 'StartKm'] || '';
+        $('#qaE').value = r[p + 'EndKm'] || '';
+        $('#qaET').value = special ? '' : (r[p + 'EndTime'] || '');
+        $('#qaET').style.display = $('[data-for="qaET"]').style.display = special ? 'none' : '';
+        if (!$('#qaS').value) {
+          var last = 0;
+          Object.keys(rows).forEach(function (d) { if (+d <= td.d) ['mEndKm', 'eEndKm', 'sEndKm'].forEach(function (f) { last = Math.max(last, num(rows[d][f])); }); });
+          if (last) $('#qaS').value = last;
+        }
+      };
+      $('#qaPart').value = new Date().getHours() < 12 ? 'm' : 'e';
+      $('#qaPart').onchange = fill; fill();
+      Array.prototype.forEach.call(m.querySelectorAll('.qa-now'), function (btn) {
+        btn.onclick = function () { var n = new Date(); $('#' + btn.dataset.for).value = ((n.getHours() + 6) % 12 || 12) + ':' + pad(n.getMinutes()); };
+      });
+    }
     if (kind === 'fuel') { var upd = function () { $('#qaTot').textContent = (num($('#qaL').value) * num($('#qaPr').value)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + T('ብር', 'birr'); }; $('#qaL').oninput = upd; $('#qaPr').oninput = upd; }
     $('#qaSave').onclick = function () { if (saveQuick(kind, td, dateTxt)) { m.remove(); setTimeout(function () { location.reload(); }, 1400); } };
   }
@@ -194,12 +221,14 @@
     var pad2 = pad;
     if (kind === 'trip') {
       var part = $('#qaPart').value, s = $('#qaS').value.trim(), e = $('#qaE').value.trim();
-      if (s === '' || e === '') { toast(T('መነሻና መጨረሻ ኪ.ሜ ያስገቡ', 'Enter start and end km'), true); return false; }
-      if (num(e) < num(s)) { toast(T('መጨረሻ ከመነሻ ያንሳል!', 'End is below start!'), true); return false; }
+      var st = $('#qaST').value.trim(), et = $('#qaET').value.trim();
+      if (!s && !e && !st && !et) { toast(T('ቢያንስ አንድ ነገር ይሙሉ', 'Fill at least one field'), true); return false; }
+      if (s && e && num(e) < num(s)) { toast(T('መጨረሻ ከመነሻ ያንሳል!', 'End is below start!'), true); return false; }
       if (localStorage.getItem(P() + 'lock_' + td.y + '_' + pad2(td.m)) === '1' || localStorage.getItem(P() + 'lock_' + td.y + '_' + pad2(td.m)) === 'true') { toast(T('ወሩ ተቆልፏል!', 'Month is locked!'), true); return false; }
       var key = P() + 'log_' + td.y + '_' + pad2(td.m), rows = jget(key, {}), r = rows[td.d] || {};
-      if ((r[part + 'StartKm'] || r[part + 'EndKm']) && !confirm(T('የዛሬ ንባብ አለ፤ ይተካ?', 'Today already has a reading. Replace it?'))) return false;
-      r[part + 'StartKm'] = s; r[part + 'EndKm'] = e; rows[td.d] = r; jset(key, rows);
+      r[part + 'StartKm'] = s; r[part + 'EndKm'] = e;
+      if (part === 's') r.sTime = st; else { r[part + 'StartTime'] = st; r[part + 'EndTime'] = et; }
+      rows[td.d] = r; jset(key, rows);
     } else if (kind === 'fuel') {
       var l = num($('#qaL').value), u = num($('#qaPr').value);
       if (!l || !u) { toast(T('ሊትርና ዋጋ ያስገቡ', 'Enter litres and price'), true); return false; }
