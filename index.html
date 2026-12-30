@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ፌርዌይ ስኩል">
-<title>ፌርዌይ ስኩል - የተሽከርካሪ እንቅስቃሴ መመዝገቢያ v31</title>
+<title>ፌርዌይ ስኩል - የተሽከርካሪ እንቅስቃሴ መመዝገቢያ v32</title>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('fws_theme')}catch(e){}
 if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
@@ -694,6 +694,26 @@ table.data-table th, table.data-table td { white-space: nowrap; }
 .print-table { font-size: 6.9pt; } .print-table td { word-break: break-word; line-height: 1.15; }
   }
 </style>
+<style>
+/* v32: የወር መዝገብ A4 ወረቀቱን ሙሉ ይሞላል፤ ጽሑፉ ጎልቷል */
+@media print {
+  .log-sheet { height: 193mm; display: flex; flex-direction: column; }
+  .log-sheet > * { flex: 0 0 auto; }
+  .log-sheet > table.print-table { flex: 1 1 auto; height: 100%; }
+  .log-sheet table.print-table { font-size: 9.2pt; font-weight: 700; color: #000; }
+  .log-sheet table.print-table th { font-size: 9.6pt; }
+  .log-sheet table.print-table th, .log-sheet table.print-table td { border: 1px solid #334155; padding: 1px 2px; line-height: 1.15; }
+  .log-sheet table.print-table tr.pr-subhead th { font-size: 8.6pt; height: 6mm; }
+  .log-sheet table.print-table tbody tr { height: 7.1mm; }
+  .log-sheet table.print-table td:first-child { font-size: 8.4pt; line-height: 1.1; }
+  .log-sheet table.print-table td[style*="text-align:left"] { font-size: 8.2pt; line-height: 1.1; }
+  .log-sheet table.print-table td small { font-size: 6.5pt; }
+  .log-sheet .pr-name { font-size: 15pt; } .log-sheet .pr-school, .log-sheet .pr-sub, .log-sheet .pr-meta { font-size: 9.6pt; }
+  .log-sheet .pr-sigs { font-size: 9.4pt; }
+  .log-sheet.dense table.print-table { font-size: 8.2pt; }
+  .log-sheet.dense table.print-table td:first-child, .log-sheet.dense table.print-table td[style*="text-align:left"] { font-size: 7.2pt; }
+}
+</style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><img class="fws-logo-spin" src="./logo.png" alt=""><strong>ፌርዌይ ስኩል</strong><span>Powered by Yonas Bogale</span></div>
@@ -743,7 +763,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
       <div class="brand">
         <div class="brand-icon brand-logo" aria-hidden="true"><img src="./logo.png" alt="" width="44" height="44"></div>
         <div class="brand-text">
-          <h1>ፌርዌይ ስኩል <span class="v-badge">v31</span></h1>
+          <h1>ፌርዌይ ስኩል <span class="v-badge">v32</span></h1>
           <p><span class="offline-dot"></span><span id="offlineLabel">Offline Ready</span></p>
         </div>
       </div>
@@ -1289,7 +1309,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
   const KEY_PIN_HASH = V2_PREFIX + 'pin_hash';
   const KEY_LAST_BACKUP = V2_PREFIX + 'last_backup';
   const KEY_BACKUP_SNOOZE = V2_PREFIX + 'backup_snooze';
-  const APP_VERSION = 'v31';
+  const APP_VERSION = 'v32';
 
   const state = {
     vehicles: [],
@@ -1770,9 +1790,11 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
         '<td>' + esc(r.sTime) + '</td><td>' + esc(r.sStartKm) + '</td><td>' + esc(r.sEndKm) + '</td><td style="font-weight:700;">' + (sd !== null ? fmtNum(sd) : '') + '</td>') +
         '<td style="background:' + (isSun ? '#ffe4e6' : '#ecfdf5') + ';color:' + (isSun ? '#9f1239' : '#065f46') + ';font-weight:700;">' + (hasAny ? fmtNum(sum) : '') + '</td></tr>';
     }
-    return '<section class="print-sheet">' + pBanner('ፌርዌይ ስኩል — የወር መዝገብ', mName + ' ' + state.year + ' ዓ.ም (ከ' + sD + '–' + eD + ')') +
-      '<table class="print-table"><thead><tr style="color:#fff;"><th rowspan="2" style="background:#1e293b;width:7.5%">ቀን</th><th colspan="5" style="background:#0369a1;">ጠዋት ሰርቪስ</th><th colspan="5" style="background:#4338ca;">ማታ ሰርቪስ</th><th colspan="7" style="background:#b45309;">ልዩ ትእዛዞች</th><th rowspan="2" style="background:#047857;width:6%">ድምር</th></tr>' +
-      '<tr style="font-size:6.8pt;"><th style="background:#e0f2fe;">ሰዓት</th><th style="background:#e0f2fe;">መነሻ</th><th style="background:#e0f2fe;">መጨረሻ</th><th style="background:#e0f2fe;">ሰዓት</th><th style="background:#bae6fd;">ድምር</th><th style="background:#e0e7ff;">ሰዓት</th><th style="background:#e0e7ff;">መነሻ</th><th style="background:#e0e7ff;">መጨረሻ</th><th style="background:#e0e7ff;">ሰዓት</th><th style="background:#c7d2fe;">ድምር</th><th style="background:#fef3c7;">ኃላፊ</th><th style="background:#fef3c7;">መስመር</th><th style="background:#fef3c7;">ምክንያት</th><th style="background:#fef3c7;">ሰዓት</th><th style="background:#fef3c7;">መነሻ</th><th style="background:#fef3c7;">መጨረሻ</th><th style="background:#fde68a;">ድምር</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+    let longRows = 0;
+    for (let d = sD; d <= eD; d++) { const x = state.rows[d] || {}; if (String(x.sOrderBy || '').length + String(x.sRoute || '').length + String(x.sReason || '').length > 45) longRows++; }
+    return '<section class="print-sheet log-sheet' + (longRows > 7 ? ' dense' : '') + '">' + pBanner('ፌርዌይ ስኩል — የወር መዝገብ', mName + ' ' + state.year + ' ዓ.ም (ከ' + sD + '–' + eD + ')') +
+      '<table class="print-table"><colgroup><col style="width:7.6%"><col style="width:4.2%"><col style="width:5.2%"><col style="width:5.2%"><col style="width:4.2%"><col style="width:3.6%"><col style="width:4.2%"><col style="width:5.2%"><col style="width:5.2%"><col style="width:4.2%"><col style="width:3.6%"><col style="width:6.2%"><col style="width:9.4%"><col style="width:9.8%"><col style="width:4%"><col style="width:5.2%"><col style="width:5.2%"><col style="width:3.6%"><col style="width:4.2%"></colgroup><thead><tr style="color:#fff;"><th rowspan="2" style="background:#1e293b;">ቀን</th><th colspan="5" style="background:#0369a1;">ጠዋት ሰርቪስ</th><th colspan="5" style="background:#4338ca;">ማታ ሰርቪስ</th><th colspan="7" style="background:#b45309;">ልዩ ትእዛዞች</th><th rowspan="2" style="background:#047857;">ድምር</th></tr>' +
+      '<tr class="pr-subhead"><th style="background:#e0f2fe;">ሰዓት</th><th style="background:#e0f2fe;">መነሻ</th><th style="background:#e0f2fe;">መጨረሻ</th><th style="background:#e0f2fe;">ሰዓት</th><th style="background:#bae6fd;">ድምር</th><th style="background:#e0e7ff;">ሰዓት</th><th style="background:#e0e7ff;">መነሻ</th><th style="background:#e0e7ff;">መጨረሻ</th><th style="background:#e0e7ff;">ሰዓት</th><th style="background:#c7d2fe;">ድምር</th><th style="background:#fef3c7;">ኃላፊ</th><th style="background:#fef3c7;">መስመር</th><th style="background:#fef3c7;">ምክንያት</th><th style="background:#fef3c7;">ሰዓት</th><th style="background:#fef3c7;">መነሻ</th><th style="background:#fef3c7;">መጨረሻ</th><th style="background:#fde68a;">ድምር</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
       (showFooter ? ('<div style="margin-top:8px;background:#047857;color:#fff;padding:6px 12px;border-radius:4px;display:flex;justify-content:space-between;font-weight:700;"><span>የወሩ ጠቅላላ ኪ.ሜ ድምር፦</span><span>' + $('footerGrandTotal').textContent + ' ኪ.ሜ</span></div>' + pSigs()) : '') + '</section>';
   }
   function buildFuelSheet() {
