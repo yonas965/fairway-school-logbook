@@ -136,7 +136,7 @@
     });
     var need = st.days, got = st.filled;
     var complete = !st.isNow && need > 0 && got === need;
-    ring(box, need ? got / need : 0, complete);
+    if (complete) ring(box, 1, true); else if ($('#fx2Ring')) $('#fx2Ring').remove();
     box.classList.toggle('done', !!complete);
     var tag = 'fx2Done_' + P() + s.y + '_' + s.m;
     if (complete && !sessionStorage.getItem(tag)) {
@@ -208,7 +208,7 @@
   function addNudge() {
     var host = $('#tab-logbook'); if (!host) return;
     var el = $('#fx2Nudge'), t = todayEth(), st = monthStats(t.y, t.m);
-    var miss = st.missing.filter(function (d) { return d <= t.d; });
+    var miss = st.missing.filter(function (d) { return d < t.d || new Date().getHours() >= 18; });
     if (!miss.length) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement('div'); el.id = 'fx2Nudge'; var road = $('#fx2Road'); (road || host.firstChild).before ? (road || host.firstChild).before(el) : host.prepend(el); }
     el.textContent = '⏰ ' + T('መጨረሻ ኪ.ሜ ያልተሞላበት ቀን፦ ', 'End km missing on day: ') + miss.slice(-4).join(', ') + T(' — ለመሙላት ይንኩ', ' — tap to fill');
@@ -220,10 +220,10 @@
     var host = $('#tab-logbook'); if (!host || $('#fx2Sky')) return;
     var h = new Date().getHours(), s = document.createElement('div'); s.id = 'fx2Sky';
     var night = h >= 19 || h < 5, eve = h >= 16 && h < 19, bg, orb, msg, sub;
-    if (night) { bg = 'linear-gradient(180deg,#050816,#1e1b4b)'; orb = 'background:#e2e8f0;box-shadow:0 0 24px 6px rgba(226,232,240,.5);right:30px'; msg = T('እንደምን አመሹ', 'Good evening'); }
-    else if (eve) { bg = 'linear-gradient(180deg,#7c3aed,#f97316)'; orb = 'background:#fde68a;box-shadow:0 0 34px 10px rgba(253,224,71,.6);right:30px;top:42px'; msg = T('እንደምን አመሹ', 'Good evening'); }
-    else if (h < 11) { bg = 'linear-gradient(180deg,#38bdf8,#fde68a)'; orb = 'background:#fbbf24;box-shadow:0 0 34px 10px rgba(251,191,36,.6);right:30px'; msg = T('እንደምን አደሩ', 'Good morning'); }
-    else { bg = 'linear-gradient(180deg,#0ea5e9,#7dd3fc)'; orb = 'background:#fde047;box-shadow:0 0 34px 10px rgba(253,224,71,.6);right:30px;top:10px'; msg = T('እንደምን ዋሉ', 'Good day'); }
+    if (night) { bg = 'linear-gradient(180deg,#050816,#1e1b4b)'; orb = 'background: #e2e8f0;box-shadow:0 0 24px 6px rgba(226,232,240,.5);right:30px'; msg = T('እንደምን አመሹ', 'Good evening'); }
+    else if (eve) { bg = 'linear-gradient(180deg,#7c3aed,#f97316)'; orb = 'background: #fde68a;box-shadow:0 0 34px 10px rgba(253,224,71,.6);right:30px;top:42px'; msg = T('እንደምን አመሹ', 'Good evening'); }
+    else if (h < 11) { bg = 'linear-gradient(180deg,#38bdf8,#fde68a)'; orb = 'background: #fbbf24;box-shadow:0 0 34px 10px rgba(251,191,36,.6);right:30px'; msg = T('እንደምን አደሩ', 'Good morning'); }
+    else { bg = 'linear-gradient(180deg,#0ea5e9,#7dd3fc)'; orb = 'background: #fde047;box-shadow:0 0 34px 10px rgba(253,224,71,.6);right:30px;top:10px'; msg = T('እንደምን ዋሉ', 'Good day'); }
     sub = T('ዛሬም በሰላም ይጓዙ', 'Safe trips today');
     var stars = ''; if (night) for (var i = 0; i < 14; i++) stars += '<i class="st" style="left:' + (Math.random() * 90 + 3) + '%;top:' + (Math.random() * 60 + 4) + '%;animation-delay:' + (Math.random() * 2) + 's"></i>';
     s.style.background = bg;
@@ -286,7 +286,36 @@
       T('ነዳጅ (ሊትር)፦ ', 'Fuel (litres): ') + Math.round(st.liters * 10) / 10 + '\n' +
       T('ኪ.ሜ / ሊትር፦ ', 'km / litre: ') + (st.liters > 0 ? (st.total / st.liters).toFixed(1) : '-');
     var tg = function () { window.open('https://t.me/share/url?url=' + encodeURIComponent(location.href) + '&text=' + encodeURIComponent(text), '_blank'); };
+    var file = null; try { file = makePdf(s, st, text); } catch (e) {}
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: file.name }).catch(function (e) { if (e.name !== 'AbortError') save(file); });
+      return;
+    }
+    if (file) { save(file); say(T('PDF ወርዷል፤ ከቴሌግራም ያያይዙት', 'PDF downloaded; attach it in Telegram')); return; }
     if (navigator.share) navigator.share({ text: text }).catch(function (e) { if (e.name !== 'AbortError') tg(); }); else tg();
+  }
+  function save(file) { var a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); }
+  function makePdf(s, st, text) {
+    var c = document.createElement('canvas'); c.width = 1240; c.height = 1754; var g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 1240, 1754); g.fillStyle = '#000';
+    var y = 90; g.font = '700 34px sans-serif';
+    var veh = $('#vehicleSelect option:checked'); if (veh) { g.fillText(veh.textContent, 80, y); y += 52; }
+    g.font = '28px sans-serif'; text.split('\n').forEach(function (l) { g.fillText(l, 80, y); y += 40; });
+    var rows = jget(P() + 'log_' + s.y + '_' + pad(s.m), {}), X = [80, 280, 520, 760, 1000];
+    function km(r, a, b) { var x = parseFloat(r[a]), z = parseFloat(r[b]); return !isNaN(x) && !isNaN(z) && z >= x ? String(Math.round((z - x) * 10) / 10) : '-'; }
+    function line(v, bold) { g.font = (bold ? '700 ' : '') + '26px sans-serif'; v.forEach(function (t, i) { g.fillText(t, X[i], y); }); g.fillRect(80, y + 9, 1080, 1); y += 36; }
+    y += 20; line([T('ቀን', 'Day'), T('ጠዋት', 'Morning'), T('ማታ', 'Evening'), T('ልዩ', 'Special'), T('ድምር', 'Total')], true);
+    for (var d = 1; d <= st.days; d++) { var r = rows[d] || {}; line([String(d), km(r, 'mStartKm', 'mEndKm'), km(r, 'eStartKm', 'eEndKm'), km(r, 'sStartKm', 'sEndKm'), st.per[d - 1] ? String(Math.round(st.per[d - 1] * 10) / 10) : '-']); }
+    var jpg = atob(c.toDataURL('image/jpeg', .9).split(',')[1]), draw = 'q 595 0 0 842 0 0 cm /I Do Q';
+    var obj = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>',
+      '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>',
+      '<</Type/XObject/Subtype/Image/Width 1240/Height 1754/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + jpg.length + '>>\nstream\n' + jpg + '\nendstream',
+      '<</Length ' + draw.length + '>>\nstream\n' + draw + '\nendstream'];
+    var out = '%PDF-1.4\n', at = [];
+    obj.forEach(function (o, i) { at.push(out.length); out += (i + 1) + ' 0 obj\n' + o + '\nendobj\n'; });
+    var x = out.length; out += 'xref\n0 6\n0000000000 65535 f \n' + at.map(function (n) { return ('000000000' + n).slice(-10) + ' 00000 n \n'; }).join('') + 'trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n' + x + '\n%%EOF';
+    var u = new Uint8Array(out.length); for (var i = 0; i < out.length; i++) u[i] = out.charCodeAt(i) & 255;
+    return new File([u], 'fairway-' + s.y + '-' + pad(s.m) + '.pdf', { type: 'application/pdf' });
   }
   function addSend() {
     var host = $('#tab-logbook .kpi-grid'); if (!host || $('#fx2Send')) return;
@@ -298,7 +327,7 @@
   /* ================= 10. ወርቃማ ሞድ ================= */
   function goldMode() {
     var st = document.createElement('style');
-    var C = 'html.fx2-gold :is(.card,.table-card,.pay-hero,.alert-card,.pin-card,#uiHero,#fx2Sky,#fx2Road,#fx2Nudge,.topbar,.tabs)';
+    var C = 'html.fx2-gold :is(.card,.table-card,.pay-hero,.alert-card,.pin-card,#uiHero,#fx2Sky,#fx2Road,#fx2Nudge,.topbar,.tabs,.fx2-goldcard)';
     st.textContent = C + '{border:2px solid #f2b93b!important;animation:fx2Shine 2.8s ease-in-out infinite}' +
       '@keyframes fx2Shine{0%,100%{box-shadow:0 0 6px rgba(245,184,46,.45),inset 0 0 6px rgba(255,226,138,.35);border-color:#d99a1e}50%{box-shadow:0 0 20px rgba(255,205,64,.9),inset 0 0 12px rgba(255,236,170,.55);border-color:#ffe58a}}' +
       'html.fx2-gold .tab-btn.active,html.fx2-gold #fx2Send,html.fx2-gold #fabBtn{background:linear-gradient(110deg,#a16207,#f59e0b 35%,#fde68a 50%,#f59e0b 65%,#a16207)!important;background-size:220% 100%!important;color:#3b2300!important;animation:fx2Gold 3s linear infinite}' +
@@ -306,19 +335,25 @@
       '@media(prefers-reduced-motion:reduce){html.fx2-gold *{animation:none!important}}' +
       '@media print{html.fx2-gold .card,html.fx2-gold .table-card{border:0!important;box-shadow:none!important}}';
     var G = 'html.fx2-gold ';
-    var K = G + ':is(.card,.table-card,.pay-hero,.alert-card,.pin-card,#uiHero,#fx2Sky,#fx2Road,#fx2Nudge,.topbar,.tabs)';
+    var K = G + ':is(.card,.table-card,.pay-hero,.alert-card,.pin-card,#uiHero,#fx2Sky,#fx2Road,#fx2Nudge,.topbar,.tabs,.fx2-goldcard)';
     st.textContent += G + 'body{background:radial-gradient(circle at 15% 0%,#5a3d05 0,transparent 45%),radial-gradient(circle at 90% 60%,#4a3004 0,transparent 45%),#0b0803!important;background-attachment:fixed!important}' +
       G + '#fxBg{display:none!important}' +
       K + '{border:2px solid transparent!important;background:linear-gradient(145deg,#1c1406,#33240a 45%,#140e04) padding-box,linear-gradient(120deg,#8a5a0a,#fff1b0,#d99a1e,#fff6cc,#8a5a0a) border-box!important;background-size:100% 100%,300% 300%!important;color:#fdf0c4!important;animation:fx2Lux 4s linear infinite!important}' +
       '@keyframes fx2Lux{0%{background-position:0 0,0% 50%;box-shadow:0 0 8px rgba(245,190,60,.4)}50%{box-shadow:0 0 24px rgba(255,208,80,.8)}100%{background-position:0 0,300% 50%;box-shadow:0 0 8px rgba(245,190,60,.4)}}' +
       G + ':is(.kpi-val,.kpi-label,.kpi-unit,.kpi-badge,.fx2-title,h1,h2,h3){color:#ffd76a!important;-webkit-text-fill-color:#ffd76a!important;text-shadow:0 0 10px rgba(255,200,60,.45)}' +
+      K + '{background:linear-gradient(115deg,transparent 40%,rgba(255,236,170,.22) 50%,transparent 60%) padding-box,linear-gradient(145deg,#1c1406,#3d2a0b 45%,#140e04) padding-box,linear-gradient(120deg,#8a5a0a,#fff1b0,#d99a1e,#fff6cc,#8a5a0a) border-box!important;background-size:250% 100%,100% 100%,300% 300%!important;animation:fx2Sweep 4.5s linear infinite!important}' +
+      '@keyframes fx2Sweep{0%{background-position:150% 0,0 0,0% 50%;box-shadow:0 0 8px rgba(245,190,60,.4)}50%{box-shadow:0 0 24px rgba(255,208,80,.8),inset 0 1px 0 rgba(255,244,190,.5)}100%{background-position:-100% 0,0 0,300% 50%;box-shadow:0 0 8px rgba(245,190,60,.4)}}' +
+      G + '.kpi-val{background:linear-gradient(180deg,#fff8d6,#ffd23f 50%,#b7791f)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 2px 6px rgba(255,190,40,.55))}' +
+      G + '.topbar :is(select,.icon-btn,.nav-btn,.btn-mini){border:1.5px solid #e8b339!important;color:#ffe9a3!important;box-shadow:0 0 8px rgba(245,190,60,.35)}' +
+      G + '.tab-btn:not(.active){color:#e8c468!important}' +
+      G + ':is(#fabBtn,#fx2Send){box-shadow:0 0 22px rgba(255,205,64,.85)!important}' +
       '#fx2Spark{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden;display:none}' + G + '#fx2Spark{display:block}' +
       '#fx2Spark i{position:absolute;font-style:normal;color:#ffe58a;text-shadow:0 0 8px #ffc83d;opacity:0;animation:fx2Glint 3.2s ease-in-out infinite}' +
-      '@keyframes fx2Glint{50%{opacity:.9;transform:scale(1.4) rotate(45deg)}}' +
+      '@keyframes fx2Glint{50%{opacity:.65;transform:scale(1.4) rotate(45deg)}}' +
       '@media(prefers-reduced-motion:reduce){#fx2Spark{display:none!important}}@media print{#fx2Spark{display:none!important}}';
     document.head.appendChild(st);
     var spark = document.createElement('div'); spark.id = 'fx2Spark';
-    for (var n = 0, h = ''; n < 22; n++) h += '<i style="left:' + Math.random() * 96 + '%;top:' + Math.random() * 96 + '%;font-size:' + (8 + Math.random() * 10) + 'px;animation-delay:' + Math.random() * 3 + 's">✦</i>';
+    for (var n = 0, h = ''; n < 9; n++) h += '<i style="left:' + Math.random() * 96 + '%;top:' + Math.random() * 96 + '%;font-size:' + (6 + Math.random() * 5) + 'px;animation-delay:' + Math.random() * 3 + 's">✦</i>';
     spark.innerHTML = h; document.body.appendChild(spark);
     var root = document.documentElement, on = false, b = document.createElement('button');
     try { on = localStorage.getItem('fx2_gold') === '1'; } catch (e) {}
@@ -332,10 +367,23 @@
       }
       b.textContent = '✨ ' + (on ? T('ወደ ዋናው ገጽ ተመለስ', 'Back to normal') : T('ወርቃማ ሞድ', 'Gold mode'));
     }
-    b.onclick = function () { on = !on; try { localStorage.setItem('fx2_gold', on ? '1' : '0'); } catch (e) {} paint(); var c = $('#menuCloseBtn'); if (c) c.click(); };
+    b.onclick = function () { on = !on; if (on && window.fxCelebrate) setTimeout(window.fxCelebrate, 250); try { localStorage.setItem('fx2_gold', on ? '1' : '0'); } catch (e) {} paint(); var c = $('#menuCloseBtn'); if (c) c.click(); };
     paint();
     new MutationObserver(function () { if (on && root.getAttribute('data-theme') !== 'dark') root.setAttribute('data-theme', 'dark'); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     var theme = $('#themeBtn'); if (theme) theme.after(b);
+  }
+
+  /* የላይኛው የቀን ካርድ (ክብ "ቀናት" ያለው) ወርቅ እንዲሆን ምልክት ማድረግ */
+  function markHero() {
+    if ($('.fx2-goldcard')) return;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) {
+      var t = n.nodeValue.trim(); if (t !== 'ቀናት' && t !== 'days') continue;
+      for (var e = n.parentElement; e && e !== document.body; e = e.parentElement) {
+        if (e.offsetWidth < 200 && e.querySelector('svg,canvas')) e.style.visibility = 'hidden';
+        if (e.offsetWidth > 250 && getComputedStyle(e).backgroundImage.indexOf('gradient') > -1 && !/^tab-/.test(e.id)) { e.classList.add('fx2-goldcard'); return; }
+      }
+    }
   }
 
   /* ================= መጀመር ================= */
@@ -343,7 +391,7 @@
   function refresh() {
     clearTimeout(timer);
     timer = setTimeout(function () {
-      try { addRoad(); addSky(); addNudge(); addSend(); runCounters(); } catch (e) {}
+      try { addRoad(); addNudge(); addSend(); runCounters(); markHero(); } catch (e) {}
       var d = $('#tab-dashboard'); if (d && d.classList.contains('active')) { try { addDashboard(); } catch (e) {} }
     }, 120);
   }
