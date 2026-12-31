@@ -347,6 +347,23 @@
       G + '.topbar :is(select,.icon-btn,.nav-btn,.btn-mini){border:1.5px solid #e8b339!important;color:#ffe9a3!important;box-shadow:0 0 8px rgba(245,190,60,.35)}' +
       G + '.tab-btn:not(.active){color:#e8c468!important}' +
       G + ':is(#fabBtn,#fx2Send){box-shadow:0 0 22px rgba(255,205,64,.85)!important}' +
+      '.fx2-orb{display:none}' + G + '.fx2-orb{display:block;position:absolute;right:34px;top:50%;margin-top:-37px;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe0,#ffd23f 55%,#c98a10);box-shadow:0 0 30px 10px rgba(255,200,60,.55);pointer-events:none}' +
+      G + '.fx2-orb.moon{background:radial-gradient(circle at 70% 30%,transparent 38%,#ffe58a 40%);box-shadow:none;filter:drop-shadow(0 0 12px #ffc83d)}' +
+      G + '.fx2-goldcard::before,' + G + '.fx2-goldcard::after,' + G + '.fx2-goldcard>:empty:not(.fx2-orb){filter:sepia(1) saturate(3)}' +
+      G + ':is(#smartPrintBtn,.uiPow,.table-card .btn,.fx-tools button){background:linear-gradient(110deg,#a16207,#f59e0b 40%,#fde68a 55%,#b7791f)!important;color:#2b1a00!important;border:1px solid #ffe58a!important}' +
+      G + ':is(.logbook-footer,.sig-grid){background:#140e04!important}' +
+      G + '.sig-card{background:#211705!important;border:1px solid #d99a1e!important;border-top:4px solid #f2b93b!important}' +
+      G + '.sig-card h3{color:#ffd76a!important;-webkit-text-fill-color:#ffd76a!important;text-shadow:none!important}' +
+      G + '.sig-card label{color:#fdf0c4!important}' +
+      G + '.sig-card input{background:#3a2a0b!important;color:#fff6d5!important}' +
+      G + '.sig-line{border-color:#d99a1e!important}' +
+      G + '.grand-strip{background:linear-gradient(135deg,#5a3d05,#8a5a0a)!important;color:#fff6d5!important}' +
+      G + '.grand-box{background:#fde68a!important;color:#2b1a00!important}' +
+      'html.fx2-gold[data-theme="dark"]{--bg:#0b0803;--surface:#1c1406;--surface-soft:#2b1f08;--border:#7a5a17;--border-dark:#b7891f;--text:#fdf0c4;--text-muted:#d9c48a;--fx-card:#1c1406}' +
+      G + 'body .app-shell :is(input,select,textarea){background-color:#2b1f08!important;color:#fff3c9!important;border-color:#9a741d!important}' +
+      G + 'body :is(.btn:not(.btn-outline):not(.btn-danger),.btn-mini){background:linear-gradient(110deg,#a16207,#f59e0b 40%,#fde68a 55%,#b7791f)!important;color:#2b1a00!important;border:1px solid #ffe58a!important}' +
+      G + 'body .btn-outline{border-color:#d99a1e!important;color:#ffe9a3!important}' +
+      G + 'body [style*="#0c4a6e"]{color:#ffd76a!important}' +
       '#fx2Spark{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden;display:none}' + G + '#fx2Spark{display:block}' +
       '#fx2Spark i{position:absolute;font-style:normal;color:#ffe58a;text-shadow:0 0 8px #ffc83d;opacity:0;animation:fx2Glint 3.2s ease-in-out infinite}' +
       '@keyframes fx2Glint{50%{opacity:.65;transform:scale(1.4) rotate(45deg)}}' +
@@ -375,13 +392,20 @@
 
   /* የላይኛው የቀን ካርድ (ክብ "ቀናት" ያለው) ወርቅ እንዲሆን ምልክት ማድረግ */
   function markHero() {
-    if ($('.fx2-goldcard')) return;
     var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
     while ((n = w.nextNode())) {
-      var t = n.nodeValue.trim(); if (t !== 'ቀናት' && t !== 'days') continue;
+      var t = n.nodeValue.trim(), date = t === 'ቀናት' || t === 'days', arch = t.indexOf('ማህደር') > -1;
+      if (!date && !arch) continue;
       for (var e = n.parentElement; e && e !== document.body; e = e.parentElement) {
-        if (e.offsetWidth < 200 && e.querySelector('svg,canvas')) e.style.visibility = 'hidden';
-        if (e.offsetWidth > 250 && getComputedStyle(e).backgroundImage.indexOf('gradient') > -1 && !/^tab-/.test(e.id)) { e.classList.add('fx2-goldcard'); return; }
+        if (date && e.offsetWidth < 200 && e.querySelector('svg,canvas')) e.style.visibility = 'hidden';
+        if (e.offsetWidth > 250 && getComputedStyle(e).backgroundImage.indexOf('gradient') > -1 && !/^tab-/.test(e.id)) {
+          e.classList.add('fx2-goldcard');
+          if (date && !e.querySelector('.fx2-orb')) {
+            if (getComputedStyle(e).position === 'static') e.style.position = 'relative';
+            var h = new Date().getHours(), o = document.createElement('span'); o.className = 'fx2-orb' + (h >= 18 || h < 6 ? ' moon' : ''); e.appendChild(o);
+          }
+          break;
+        }
       }
     }
   }
