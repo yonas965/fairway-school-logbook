@@ -134,9 +134,8 @@
       box.querySelector('.rd i').style.width = (pct * 100) + '%';
       box.querySelector('.bus').style.left = (10 + w * pct) + 'px';
     });
-    var need = 0, got = 0;
-    st.per.forEach(function (k, i) { if (eth2jdn(s.y, s.m, i + 1) % 7 !== 6) { need++; if (k > 0) got++; } });
-    var complete = need > 0 && got === need;
+    var need = st.days, got = st.filled;
+    var complete = !st.isNow && need > 0 && got === need;
     ring(box, need ? got / need : 0, complete);
     box.classList.toggle('done', !!complete);
     var tag = 'fx2Done_' + P() + s.y + '_' + s.m;
@@ -296,6 +295,29 @@
     b.onclick = report; host.after(b);
   }
 
+  /* ================= 10. ወርቃማ ሞድ ================= */
+  function goldMode() {
+    var st = document.createElement('style');
+    var C = 'html.fx2-gold :is(.card,.table-card,.pay-hero,.alert-card,.pin-card,#uiHero,#fx2Sky,#fx2Road,#fx2Nudge,.topbar,.tabs)';
+    st.textContent = C + '{border:2px solid #f2b93b!important;animation:fx2Shine 2.8s ease-in-out infinite}' +
+      '@keyframes fx2Shine{0%,100%{box-shadow:0 0 6px rgba(245,184,46,.45),inset 0 0 6px rgba(255,226,138,.35);border-color:#d99a1e}50%{box-shadow:0 0 20px rgba(255,205,64,.9),inset 0 0 12px rgba(255,236,170,.55);border-color:#ffe58a}}' +
+      'html.fx2-gold .tab-btn.active,html.fx2-gold #fx2Send,html.fx2-gold #fabBtn{background:linear-gradient(110deg,#a16207,#f59e0b 35%,#fde68a 50%,#f59e0b 65%,#a16207)!important;background-size:220% 100%!important;color:#3b2300!important;animation:fx2Gold 3s linear infinite}' +
+      'html.fx2-gold .tab-btn.active *{color:#3b2300!important}' +
+      '@media(prefers-reduced-motion:reduce){html.fx2-gold *{animation:none!important}}' +
+      '@media print{html.fx2-gold .card,html.fx2-gold .table-card{border:0!important;box-shadow:none!important}}';
+    document.head.appendChild(st);
+    var root = document.documentElement, on = false, b = document.createElement('button');
+    try { on = localStorage.getItem('fx2_gold') === '1'; } catch (e) {}
+    b.type = 'button'; b.id = 'fx2GoldBtn'; b.className = 'menu-item';
+    function paint() {
+      root.classList.toggle('fx2-gold', on);
+      b.textContent = '✨ ' + (on ? T('ወደ ዋናው ገጽ ተመለስ', 'Back to normal') : T('ወርቃማ ሞድ', 'Gold mode'));
+    }
+    b.onclick = function () { on = !on; try { localStorage.setItem('fx2_gold', on ? '1' : '0'); } catch (e) {} paint(); };
+    paint();
+    var theme = $('#themeBtn'); if (theme) theme.after(b);
+  }
+
   /* ================= መጀመር ================= */
   var timer;
   function refresh() {
@@ -307,6 +329,7 @@
   }
   function init() {
     intro();
+    goldMode();
     new MutationObserver(mics).observe(document.body, { childList: true });
     setTimeout(refresh, 400);
     document.querySelectorAll('.tab-btn').forEach(function (b) { b.addEventListener('click', refresh); });
