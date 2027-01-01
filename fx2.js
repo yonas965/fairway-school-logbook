@@ -289,6 +289,7 @@
     function line(v, bold) { g.font = (bold ? '700 ' : '') + '26px sans-serif'; v.forEach(function (t, i) { g.fillText(t, X[i], y); }); g.fillRect(80, y + 9, 1080, 1); y += 36; }
     y += 20; line([T('ቀን', 'Day'), T('ጠዋት', 'Morning'), T('ማታ', 'Evening'), T('ልዩ', 'Special'), T('ድምር', 'Total')], true);
     for (var d = 1; d <= st.days; d++) { var r = rows[d] || {}; line([String(d), km(r, 'mStartKm', 'mEndKm'), km(r, 'eStartKm', 'eEndKm'), km(r, 'sStartKm', 'sEndKm'), st.per[d - 1] ? String(Math.round(st.per[d - 1] * 10) / 10) : '-']); }
+    y += 30; [T('አሽከርካሪ ፊርማ', 'Driver signature'), T('የዲን ፊርማ', 'Dean signature')].forEach(function (label, i) { var x = 80 + i * 560; g.fillText(label, x, y); var im = sigImg(i); if (im && im.complete) g.drawImage(im, x, y + 8, 300, 120); });
     var jpg = atob(c.toDataURL('image/jpeg', .9).split(',')[1]), draw = 'q 595 0 0 842 0 0 cm /I Do Q';
     var obj = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>',
       '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>',
@@ -443,12 +444,97 @@
       .observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
+  /* ================= 12. እንደ ትናንት ሙላ (ሰዓቶች ብቻ) ================= */
+  var TIMES = ['mStartTime', 'mEndTime', 'eStartTime', 'eEndTime'];
+  function fillLikeLast() {
+    var t = todayEth(), s = selected();
+    if (s.y !== t.y || s.m !== t.m) return say(T('ይህ የአሁኑ ወር አይደለም', 'This is not the current month'));
+    var rows = jget(P() + 'log_' + s.y + '_' + pad(s.m), {}), src = null;
+    for (var d = t.d - 1; d > 0 && !src; d--) if (rows[d] && TIMES.some(function (k) { return rows[d][k]; })) src = rows[d];
+    if (!src) return say(T('ቀደም ያለ ሰዓት አልተገኘም', 'No earlier times found'));
+    var n = 0;
+    TIMES.forEach(function (k) {
+      var i = document.querySelector('#logTableBody input[data-day="' + t.d + '"][data-field="' + k + '"]');
+      if (!i || i.disabled || i.value || !src[k]) return;
+      i.value = src[k]; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); n++;
+    });
+    say(n ? T('የዛሬ ሰዓቶች ተሞሉ፤ ኪ.ሜውን ያስገቡ', 'Times filled; now enter km') : T('ምንም አልተሞላም (ቀድሞ ተሞልቷል ወይም ወሩ ተቆልፏል)', 'Nothing filled (already filled or locked)'));
+  }
+
+  /* ================= 13. በጣት መፈረም ================= */
+  var sigCache = {};
+  function sigKey(i) { var s = selected(); return P() + 'sign_' + s.y + '_' + s.m + '_' + i; }
+  function sigImg(i) {
+    var k = sigKey(i), v = null; try { v = localStorage.getItem(k); } catch (e) {}
+    if (!v) return null;
+    if (!sigCache[k] || sigCache[k].src !== v) { sigCache[k] = new Image(); sigCache[k].src = v; }
+    return sigCache[k];
+  }
+  function showSigs() {
+    document.querySelectorAll('.sig-card').forEach(function (card, i) {
+      var line = card.querySelector('.sig-line'); if (!line) return;
+      var img = sigImg(i), old = line.querySelector('img');
+      if (old) old.remove();
+      line.style.height = '56px';
+      if (img) { var c = new Image(); c.src = img.src; c.style.cssText = 'height:52px;max-width:100%;background:#fff;border-radius:6px'; line.appendChild(c); }
+      line.onclick = function () { pad2(i); };
+      line.title = T('ለመፈረም ይንኩ', 'Tap to sign');
+      if (!img) line.setAttribute('data-hint', '1');
+      if (!card.querySelector('.fx2-sign')) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-outline fx2-sign';
+        b.textContent = '✍️ ' + T('ፈርም', 'Sign'); b.onclick = function () { pad2(i); }; card.appendChild(b);
+      }
+    });
+  }
+  function pad2(i) {
+    var m = document.createElement('div'); m.className = 'modal-backdrop open';
+    m.innerHTML = '<div class="modal-box" style="width:92%;max-width:420px"><p>' + T('በጣትዎ ይፈርሙ', 'Sign with your finger') + '</p>' +
+      '<canvas width="600" height="240" style="width:100%;background:#fff;border:2px dashed #64748b;border-radius:10px;touch-action:none"></canvas>' +
+      '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn">' + T('አስቀምጥ', 'Save') + '</button><button type="button" class="btn btn-outline">' + T('አጽዳ', 'Clear') + '</button><button type="button" class="btn btn-outline">' + T('ዝጋ', 'Close') + '</button></div></div>';
+    document.body.appendChild(m);
+    var c = m.querySelector('canvas'), g = c.getContext('2d'), down = false, used = false, btn = m.querySelectorAll('button');
+    g.lineWidth = 4; g.lineCap = 'round'; g.strokeStyle = '#0b1a5e';
+    function at(e) { var r = c.getBoundingClientRect(); return [(e.clientX - r.left) * 600 / r.width, (e.clientY - r.top) * 240 / r.height]; }
+    c.onpointerdown = function (e) { down = true; var p = at(e); g.beginPath(); g.moveTo(p[0], p[1]); c.setPointerCapture(e.pointerId); };
+    c.onpointermove = function (e) { if (!down) return; var p = at(e); g.lineTo(p[0], p[1]); g.stroke(); used = true; };
+    c.onpointerup = c.onpointercancel = function () { down = false; };
+    function done() { m.remove(); showSigs(); }
+    btn[0].onclick = function () { if (!used) return done(); try { localStorage.setItem(sigKey(i), c.toDataURL('image/png')); } catch (e) { say(T('ማስቀመጥ አልተቻለም', 'Could not save')); } done(); };
+    btn[1].onclick = function () { g.clearRect(0, 0, 600, 240); used = false; try { localStorage.removeItem(sigKey(i)); } catch (e) {} };
+    btn[2].onclick = done;
+  }
+  window.addEventListener('beforeprint', function () {
+    document.querySelectorAll('.pr-sigs').forEach(function (box) {
+      box.querySelectorAll('.pr-sig').forEach(function (el, i) {
+        var img = sigImg(i); if (!img || el.querySelector('img')) return;
+        var c = new Image(); c.src = img.src; c.style.cssText = 'height:12mm;display:block'; el.appendChild(c);
+      });
+    });
+  });
+
+  /* ================= 14. የወር መጨረሻ ማስታወሻ + ቁልፍ ================= */
+  function addTools() {
+    var send = $('#fx2Send'); if (!send) return;
+    if (!$('#fx2Same')) {
+      var b = document.createElement('button'); b.type = 'button'; b.id = 'fx2Same'; b.className = 'btn btn-outline';
+      b.style.cssText = 'width:100%;margin:8px 0'; b.textContent = '🕘 ' + T('እንደ ትናንት ሙላ (ሰዓት)', 'Fill times like last day');
+      b.onclick = fillLikeLast; send.before(b);
+    }
+    var t = todayEth(), el = $('#fx2End'), st = monthStats(t.y, t.m), end = t.m <= 12 && t.d >= 28;
+    if (!end) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'fx2End'; el.className = 'card'; el.style.cssText = 'padding:12px;margin:8px 0;font-weight:700;cursor:pointer'; send.before(el); }
+    var empty = st.per.slice(0, t.d).filter(function (k) { return !k; }).length;
+    var msg = '📅 ' + T('ወሩ ሊያልቅ ነው። ኪ.ሜ የሌላቸው ቀናት፦ ', 'Month is ending. Days without km: ') + empty + T('። ሞልተው ፈርመው PDF ይላኩ (ለመላክ ይንኩ)', '. Fill, sign and send the PDF (tap to send)');
+    if (el.textContent !== msg) el.textContent = msg;
+    el.onclick = report;
+  }
+
   /* ================= መጀመር ================= */
   var timer;
   function refresh() {
     clearTimeout(timer);
     timer = setTimeout(function () {
-      try { addRoad(); addNudge(); addSend(); markHero(); } catch (e) {}
+      try { addRoad(); addNudge(); addSend(); markHero(); addTools(); showSigs(); } catch (e) {}
       var d = $('#tab-dashboard'); if (d && d.classList.contains('active')) { try { addDashboard(); } catch (e) {} }
     }, 120);
   }
