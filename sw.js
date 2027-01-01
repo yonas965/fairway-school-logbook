@@ -1,6 +1,6 @@
 /* Fairway School Logbook - Service Worker
    ስሪት ሲቀይሩ VERSION ን ከ index.html ውስጥ ካለው APP_VERSION ጋር እኩል ያድርጉ። */
-const VERSION = 'v51';
+const VERSION = 'v55';
 const CACHE = 'fws-logbook-' + VERSION;
 // የ Firebase ፋይሎች ለየብቻ ይቀመጣሉ፤ የአፑ ስሪት ሲቀየር አይጠፉም
 const SDK_BASE = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
