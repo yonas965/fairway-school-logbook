@@ -53,6 +53,7 @@
     var liters = fuel.reduce(function (s, f) { return s + num(f.liters); }, 0);
     return { days: days, per: per, filled: filled, total: total, missing: missing, liters: liters, upTo: upTo, isNow: isNow };
   }
+  function economy(y, m) { return window.fwsEff ? window.fwsEff(jget(P() + 'fuel', []), y, m) : null; }
   function lastMonthStats(y, m) { m--; if (m < 1) { m = 13; y--; } return monthStats(y, m); }
 
   /* ================= CSS ================= */
@@ -163,14 +164,14 @@
     var cards = box.querySelectorAll('.fx2-card');
     cards[0].querySelector('.fx2-title span').textContent = '⛽ ' + T('የነዳጅ ፍጆታ', 'Fuel economy');
     cards[0].querySelector('.fx2-title small').textContent = T('የተመረጠው ወር', 'Selected month');
-    var eff = st.liters > 0 ? st.total / st.liters : 0, sub = cards[0].querySelector('.fx2-sub');
+    var eff = economy(s.y, s.m) || 0, sub = cards[0].querySelector('.fx2-sub');
     if (eff > 0) {
-      var pe = prev.liters > 0 ? prev.total / prev.liters : 0;
+      var pm = s.m > 1 ? [s.y, s.m - 1] : [s.y - 1, 13], pe = economy(pm[0], pm[1]) || 0;
       sub.textContent = pe > 0 ? (eff >= pe ? '▲ ' : '▼ ') + Math.abs(eff - pe).toFixed(1) + ' ' + T('ከባለፈው ወር', 'vs last month') : '';
       drawGauge($('#fx2Gauge'), eff, 14);
       if (pe > 0 && eff < pe * .85) sub.innerHTML = '<b style="color:#ef4444">⚠️ ' + T('የነዳጅ ፍጆታ ጨምሯል! ከባለፈው ወር ', 'Fuel use is up! ') + Math.round((1 - eff / pe) * 100) + '%</b>';
     } else {
-      sub.textContent = T('ነዳጅ ሲመዘገብ መርፌው ይታያል', 'Add fuel to see the gauge');
+      sub.textContent = T('ሁለት ሙሌቶች ከኪ.ሜ ጋር ሲመዘገቡ ይታያል', 'Record two full fills with km to see the gauge');
       drawGauge($('#fx2Gauge'), 0, 14);
     }
     cards[1].querySelector('.fx2-title span').textContent = '🔥 ' + T('የቀን ሙቀት ካርታ', 'Daily heat map');
@@ -267,7 +268,7 @@
       T('የተሞሉ ቀናት፦ ', 'Days filled: ') + st.filled + '\n' +
       T('ጠቅላላ ኪ.ሜ፦ ', 'Total km: ') + Math.round(st.total * 10) / 10 + '\n' +
       T('ነዳጅ (ሊትር)፦ ', 'Fuel (litres): ') + Math.round(st.liters * 10) / 10 + '\n' +
-      T('ኪ.ሜ / ሊትር፦ ', 'km / litre: ') + (st.liters > 0 ? (st.total / st.liters).toFixed(1) : '-');
+      T('ኪ.ሜ / ሊትር፦ ', 'km / litre: ') + (economy(s.y, s.m) ? economy(s.y, s.m).toFixed(1) : '-');
     var tg = function () { window.open('https://t.me/share/url?url=' + encodeURIComponent(location.href) + '&text=' + encodeURIComponent(text), '_blank'); };
     var file = null; try { file = makePdf(s, st, text); } catch (e) {}
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -530,17 +531,47 @@
     el.onclick = report;
   }
 
+  /* ================= 15. ከሙሌት እስከ ሙሌት ================= */
+  function odometer() {
+    var max = 0, pre = P() + 'log_';
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i); if (!key || key.indexOf(pre) !== 0) continue;
+      var rows = jget(key, {});
+      Object.keys(rows).forEach(function (d) {
+        ['mStartKm', 'mEndKm', 'eStartKm', 'eEndKm', 'sStartKm', 'sEndKm'].forEach(function (n) { var v = parseFloat(rows[d] && rows[d][n]); if (v > max) max = v; });
+      });
+    }
+    return max;
+  }
+  function fillHistory() {
+    var btn = document.querySelector('#fuelForm'); if (!btn || !window.fwsFills) return;
+    var s = selected(), a = window.fwsFills(jget(P() + 'fuel', []), s.y, s.m), el = $('#fx2Fills');
+    if (!el) { el = document.createElement('div'); el.id = 'fx2Fills'; el.style.cssText = 'margin:8px 0;padding:10px 12px;border:1px solid rgba(148,163,184,.4);border-radius:12px;font-size:.85rem;font-weight:600'; btn.before(el); }
+    var rows = [];
+    for (var i = a.length - 1; i >= 1; i--) rows.push(a[i - 1].date + ' → ' + a[i].date + '፦ ' + Math.round(a[i].k - a[i - 1].k) + T(' ኪ.ሜ፣ ተቀዳ ', ' km, filled ') + a[i].l + T(' ሊ = ', ' L = ') + ((a[i].k - a[i - 1].k) / a[i].l).toFixed(2) + T(' ኪ.ሜ/ሊ', ' km/L'));
+    var head = '⛽ ' + T('ከሙሌት እስከ ሙሌት', 'Fill to fill');
+    // የቀጥታ ቆጠራ፦ ከመጨረሻው ሙሌት ንባብ እስከ መዝገቡ ከፍተኛ ንባብ
+    var t = todayEth(), all = window.fwsFills(jget(P() + 'fuel', []), t.y, t.m), last = all[all.length - 1], live = '';
+    if (last) {
+      var now = odometer(), km = Math.max(0, Math.round(now - last.k));
+      live = '\n' + T('ከ', 'Since ') + last.date + T(' ቅጅ ጀምሮ፦ ', ' fill: ') + km + T(' ኪ.ሜ ተነድቷል ÷ ', ' km ÷ ') + last.l + T(' ሊ = ', ' L = ') + (km / last.l).toFixed(2) + T(' ኪ.ሜ/ሊ (እስካሁን)', ' km/L (so far)');
+    }
+    el.textContent = head + live + '\n' + (rows.length ? rows.join('\n') : T('ቀጣዩ ሙሌት ሲመዘገብ ይሰላል', 'Calculated after the next fill'));
+    el.style.whiteSpace = 'pre-line'; el.style.maxHeight = '220px'; el.style.overflowY = 'auto';
+  }
+
   /* ================= መጀመር ================= */
   var timer;
   function refresh() {
     clearTimeout(timer);
     timer = setTimeout(function () {
-      try { addRoad(); addNudge(); addSend(); markHero(); addTools(); showSigs(); } catch (e) {}
+      try { addRoad(); addNudge(); addSend(); markHero(); addTools(); showSigs(); fillHistory(); } catch (e) {}
       var d = $('#tab-dashboard'); if (d && d.classList.contains('active')) { try { addDashboard(); } catch (e) {} }
     }, 120);
   }
   function init() {
     intro();
+    document.addEventListener('submit', refresh, true);
     goldMode();
     english();
     new MutationObserver(mics).observe(document.body, { childList: true });
