@@ -97,23 +97,6 @@
   document.head.appendChild(css);
 
   /* ================= 1. ቁጥሮች እየተቆጠሩ ================= */
-  var counted = {};
-  function countUp(el) {
-    if (!el || REDUCE) return;
-    var raw = el.textContent.replace(/,/g, ''), to = parseFloat(raw);
-    if (isNaN(to) || to === 0) return;
-    var key = el.id + '|' + raw; if (counted[key]) return; counted[key] = 1;
-    var dec = (raw.split('.')[1] || '').length, t0 = performance.now(), D = 900;
-    (function f(now) {
-      var p = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - p, 3), v = to * e;
-      el.textContent = dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US').replace(/,/g, to >= 1000 ? ',' : '');
-      if (p < 1) requestAnimationFrame(f); else el.textContent = raw.length > 3 && /^\d+$/.test(raw) ? Number(raw).toLocaleString('en-US') : raw;
-    })(t0);
-  }
-  function runCounters() {
-    ['kpiMorningTotal', 'kpiEveningTotal', 'kpiGrandTotal', 'dashTotalKm', 'dashSpecialKm'].forEach(function (id) { countUp(document.getElementById(id)); });
-  }
-
   /* ================= 2. የወር መንገድ ================= */
   function addRoad() {
     var host = $('#tab-logbook .kpi-grid'); if (!host) return;
@@ -465,7 +448,7 @@
   function refresh() {
     clearTimeout(timer);
     timer = setTimeout(function () {
-      try { addRoad(); addNudge(); addSend(); runCounters(); markHero(); } catch (e) {}
+      try { addRoad(); addNudge(); addSend(); markHero(); } catch (e) {}
       var d = $('#tab-dashboard'); if (d && d.classList.contains('active')) { try { addDashboard(); } catch (e) {} }
     }, 120);
   }
