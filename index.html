@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ፌርዌይ ስኩል">
-<title>ፌርዌይ ስኩል - የተሽከርካሪ እንቅስቃሴ መመዝገቢያ v51</title>
+<title>ፌርዌይ ስኩል - የተሽከርካሪ እንቅስቃሴ መመዝገቢያ v55</title>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('fws_theme')}catch(e){}
 if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
@@ -763,7 +763,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
       <div class="brand">
         <div class="brand-icon brand-logo" aria-hidden="true"><img src="./logo.png" alt="" width="44" height="44"></div>
         <div class="brand-text">
-          <h1>ፌርዌይ ስኩል <span class="v-badge">v51</span></h1>
+          <h1>ፌርዌይ ስኩል <span class="v-badge">v55</span></h1>
           <p><span class="offline-dot"></span><span id="offlineLabel">Offline Ready</span></p>
         </div>
       </div>
@@ -1309,7 +1309,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
   const KEY_PIN_HASH = V2_PREFIX + 'pin_hash';
   const KEY_LAST_BACKUP = V2_PREFIX + 'last_backup';
   const KEY_BACKUP_SNOOZE = V2_PREFIX + 'backup_snooze';
-  const APP_VERSION = 'v51';
+  const APP_VERSION = 'v55';
 
   const state = {
     vehicles: [],
@@ -1585,13 +1585,34 @@ table.data-table th, table.data-table td { white-space: nowrap; }
     return state.maint.map(function (item, idx) { return { item: item, idx: idx }; })
       .filter(function (x) { return Number(x.item.year) === state.year && Number(x.item.month) === state.month; });
   }
+  // ፍጆታ፦ ከሙሌት እስከ ቀጣይ ሙሌት የተነዳ ኪ.ሜ ÷ የተቀዳ ሊትር፤ ከፊል ሙሌት ስለሚኖር የመጨረሻዎቹ 5 ክፍተቶች አማካይ
+  window.fwsFills = function (list, y, m) {
+    return (list || []).map(function (f) {
+      let k = parseFloat(f.km);
+      if (!(k > 0)) { // ኪ.ሜ ካልተጻፈ ከዚያ ቀን መዝገብ ይወሰዳል
+        try {
+          const day = parseInt((String(f.date).match(/\d+/) || [])[0], 10);
+          const r = JSON.parse(localStorage.getItem(vPrefix() + 'log_' + f.year + '_' + String(f.month).padStart(2, '0')) || '{}')[day] || {};
+          k = Math.max.apply(null, ['mStartKm', 'mEndKm', 'eStartKm', 'eEndKm', 'sStartKm', 'sEndKm'].map(function (n) { return parseFloat(r[n]) || 0; }));
+        } catch (e) { k = 0; }
+      }
+      return { y: Number(f.year), m: Number(f.month), date: f.date, k: k, l: parseFloat(f.liters) };
+    }).filter(function (f) { return f.k > 0 && f.l > 0 && (f.y < y || (f.y === y && f.m <= m)); })
+      .sort(function (p, q) { return p.k - q.k; });
+  };
+  window.fwsEff = function (list, y, m) {
+    const a = window.fwsFills(list, y, m).slice(-6);
+    if (a.length < 2 || !a.some(function (f) { return f.y === y && f.m === m; })) return null;
+    const lit = a.slice(1).reduce(function (s, f) { return s + f.l; }, 0), dist = a[a.length - 1].k - a[0].k;
+    return dist > 0 ? dist / lit : null;
+  };
   function getFuelStats() {
     const mf = getMonthFuel();
     let totalL = 0, totalB = 0;
     mf.forEach(function (x) { totalL += parseNum(x.item.liters) || 0; totalB += parseNum(x.item.totalBirr) || 0; });
     const avgP = totalL > 0 ? totalB / totalL : 0;
-    const km = getMonthTotalKm().grand;
-    const eff = (totalL > 0 && km > 0) ? (km / totalL).toFixed(2) + ' KM/L' : '—';
+    const v = window.fwsEff(state.fuel, state.year, state.month);
+    const eff = v === null ? '—' : v.toFixed(2) + ' KM/L';
     return { items: mf, totalL: totalL, totalB: totalB, avgP: avgP, eff: eff };
   }
 
