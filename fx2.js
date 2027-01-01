@@ -364,6 +364,33 @@
       G + 'body :is(.btn:not(.btn-outline):not(.btn-danger),.btn-mini){background:linear-gradient(110deg,#a16207,#f59e0b 40%,#fde68a 55%,#b7791f)!important;color:#2b1a00!important;border:1px solid #ffe58a!important}' +
       G + 'body .btn-outline{border-color:#d99a1e!important;color:#ffe9a3!important}' +
       G + 'body [style*="#0c4a6e"]{color:#ffd76a!important}' +
+      (function () {
+        var D = 'html[data-theme="dark"]:not(.fx2-gold) ', B = D + 'body ';
+        var light = ':is(.parts-builder,.sig-card,.logbook-footer,.sig-grid,.svc-box,.alert-row,.alert-danger,.table-toolbar,.app-shell [style*="background:#f"],.app-shell [style*="background:#e0"],.app-shell [style*="background:#ecf"])';
+        var card = ':is(.card,.table-card,.pay-hero,.topbar,.tabs,.modal-box,.menu-sheet)';
+        var A = 'linear-gradient(120deg,#22d3ee,#818cf8,#e879f9)';
+        return 'html[data-theme="dark"]:not(.fx2-gold){--bg:#121316;--surface:#1c1e23;--surface-soft:#272a31;--border:#444955;--text:#f3f4f6;--text-muted:#a8adb8}' +
+          D + 'body{background:linear-gradient(160deg,#1f2126,#121316 50%,#0b0c0e)!important;background-attachment:fixed!important}' +
+          D + '#fxBg{opacity:.25}' +
+          /* የሚንሳፈፍ ጭስ */
+          D + 'body::after{content:"";position:fixed;inset:-25%;pointer-events:none;z-index:0;background:radial-gradient(closest-side,rgba(190,195,210,.16),transparent) 10% 20%/60% 45% no-repeat,radial-gradient(closest-side,rgba(150,140,200,.15),transparent) 85% 55%/55% 50% no-repeat,radial-gradient(closest-side,rgba(110,170,190,.12),transparent) 35% 85%/70% 40% no-repeat;animation:fx2Smoke 16s ease-in-out infinite alternate}' +
+          '@keyframes fx2Smoke{to{transform:translate(9%,-7%) scale(1.15)}}' +
+          D + '.app-shell{position:relative;z-index:1}' +
+          B + card + '{border:1px solid transparent!important;background:linear-gradient(150deg,rgba(48,51,60,.94),rgba(23,24,29,.96)) padding-box,linear-gradient(140deg,rgba(34,211,238,.75),rgba(129,140,248,.2) 40%,rgba(255,255,255,.08) 60%,rgba(232,121,249,.7)) border-box!important;box-shadow:0 14px 32px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.09)!important}' +
+          B + ':is(h1,h2,h3,h4,.fx2-title){color:#f9fafb!important;text-shadow:0 0 12px rgba(129,140,248,.6)}' +
+          B + '.kpi-val{background:' + A + '!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;filter:drop-shadow(0 2px 8px rgba(129,140,248,.5))}' +
+          B + ':is(input,select,textarea){background-color:#15161a!important;border:1px solid #4b505c!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}' +
+          B + ':is(input,select,textarea):focus{border-color:#22d3ee!important;box-shadow:0 0 12px rgba(34,211,238,.55)!important}' +
+          B + ':is(.btn:not(.btn-outline):not(.btn-danger),.btn-mini,#fx2Send,#fabBtn){background:' + A + '!important;color:#0b0c0e!important;border:0!important;box-shadow:0 6px 18px rgba(129,140,248,.45)!important}' +
+          B + light + '{background:#23252c!important;color:#f3f4f6!important;border-color:#565c6b!important}' +
+          B + light + ' :is(h3,h4,label,strong,span,b,div){color:#f3f4f6!important}' +
+          B + '.parts-builder>:first-child,' + B + '.sig-card h3,' + B + '[style*="#0c4a6e"],' + B + '[style*="#92400e"],' + B + '[style*="#9a3412"]{color:#67e8f9!important}' +
+          B + '.tab-btn.active{background:' + A + '!important;color:#0b0c0e!important;box-shadow:0 0 20px rgba(129,140,248,.8)!important}' +
+          B + '.tab-btn.active *{color:#0b0c0e!important}' +
+          '@media(prefers-reduced-motion:reduce){' + D + 'body::after{animation:none}}@media print{' + D + 'body::after{display:none}}';
+      })() +
+      G + 'body .parts-builder{background:#241905!important;border-color:#d99a1e!important}' +
+      G + 'body .parts-builder :is(h3,h4,label,strong,span,div){color:#ffe9a3!important}' +
       '#fx2Spark{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden;display:none}' + G + '#fx2Spark{display:block}' +
       '#fx2Spark i{position:absolute;font-style:normal;color:#ffe58a;text-shadow:0 0 8px #ffc83d;opacity:0;animation:fx2Glint 3.2s ease-in-out infinite}' +
       '@keyframes fx2Glint{50%{opacity:.65;transform:scale(1.4) rotate(45deg)}}' +
