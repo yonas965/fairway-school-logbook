@@ -507,7 +507,8 @@
     document.querySelectorAll('.pr-sigs').forEach(function (box) {
       box.querySelectorAll('.pr-sig').forEach(function (el, i) {
         var img = sigImg(i); if (!img || el.querySelector('img')) return;
-        var c = new Image(); c.src = img.src; c.style.cssText = 'height:12mm;display:block'; el.appendChild(c);
+        var line = el.lastElementChild; if (!line) return; line.style.position = 'relative';
+        var c = new Image(); c.src = img.src; c.style.cssText = 'position:absolute;left:9mm;bottom:0;height:7mm;width:auto;max-width:26mm;object-fit:contain;pointer-events:none'; line.appendChild(c);
       });
     });
   });
