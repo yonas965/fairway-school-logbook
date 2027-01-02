@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ፌርዌይ ስኩል">
-<title>ፌርዌይ ስኩል - የተሽከርካሪ እንቅስቃሴ መመዝገቢያ v55</title>
+<title>ፌርዌይ ስኩል - የተሽከርካሪ እንቅስቃሴ መመዝገቢያ v56</title>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('fws_theme')}catch(e){}
 if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
@@ -763,7 +763,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
       <div class="brand">
         <div class="brand-icon brand-logo" aria-hidden="true"><img src="./logo.png" alt="" width="44" height="44"></div>
         <div class="brand-text">
-          <h1>ፌርዌይ ስኩል <span class="v-badge">v55</span></h1>
+          <h1>ፌርዌይ ስኩል <span class="v-badge">v56</span></h1>
           <p><span class="offline-dot"></span><span id="offlineLabel">Offline Ready</span></p>
         </div>
       </div>
@@ -1309,7 +1309,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
   const KEY_PIN_HASH = V2_PREFIX + 'pin_hash';
   const KEY_LAST_BACKUP = V2_PREFIX + 'last_backup';
   const KEY_BACKUP_SNOOZE = V2_PREFIX + 'backup_snooze';
-  const APP_VERSION = 'v55';
+  const APP_VERSION = 'v56';
 
   const state = {
     vehicles: [],
@@ -1470,7 +1470,7 @@ table.data-table th, table.data-table td { white-space: nowrap; }
     return { mTotal: mT, eTotal: eT, sTotal: sT, grand: mT + eT + sT };
   }
 
-  function hasTrip(r) { return !!(r.mEndKm || r.eEndKm || r.sEndKm); }
+  function hasSchool(r) { return !!(r.mEndKm || r.eEndKm); }
   function autoNoOrder() { try { return localStorage.getItem('fws_auto_noorder') !== '0'; } catch (e) { return true; } }
   function specialNote(r) {
     if (r.sOrderBy || r.sRoute || r.sReason || r.sTime || r.sStartKm || r.sEndKm || r.sStatus === 'write') return '';
@@ -1494,11 +1494,10 @@ table.data-table th, table.data-table td { white-space: nowrap; }
       const isToday = td && td.y === state.year && td.m === state.month && td.d === day;
       html += '<tr class="' + (isSun ? 'sunday-row' : 'weekday-row') + (isToday ? ' today-row' : '') + '">' +
         '<td class="sticky-col day-cell"><div>' + ETH_WEEKDAYS[wdIdx] + '</div><div>' + mName + ' ' + day + '</div></td>';
-      if (r.status && !hasTrip(r)) {
-        html += '<td colspan="18" class="note-cell" data-merged="' + day + '"><span class="note-tx">' + esc(r.status) + '</span></td></tr>';
-        continue;
-      }
-      html +=
+      const closed = r.status && !hasSchool(r);
+      if (closed) {
+        html += '<td colspan="10" class="note-cell" data-merged="' + day + '"><span class="note-tx">' + esc(r.status) + '</span></td>';
+      } else html +=
         '<td><input ' + dis + ' class="log-input" data-day="' + day + '" data-field="mStartTime" type="text" value="' + esc(r.mStartTime) + '"></td>' +
         '<td><input ' + dis + ' class="log-input" data-day="' + day + '" data-field="mStartKm" type="number" min="0" inputmode="decimal" step="0.1" value="' + esc(r.mStartKm) + '"></td>' +
         '<td><input ' + dis + ' class="log-input" data-day="' + day + '" data-field="mEndKm" type="number" min="0" inputmode="decimal" step="0.1" value="' + esc(r.mEndKm) + '"></td>' +
@@ -1799,13 +1798,14 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
       const md = calcDiff(r.mStartKm, r.mEndKm).diff, ed = calcDiff(r.eStartKm, r.eEndKm).diff, sd = calcDiff(r.sStartKm, r.sEndKm).diff;
       const hasAny = md !== null || ed !== null || sd !== null, sum = (md || 0) + (ed || 0) + (sd || 0);
       const note = r.status ? esc(r.status) : '';
-      const dayHead = '<td style="background:' + (isSun ? '#e11d48' : '#f1f5f9') + ';color:' + (isSun ? '#fff' : '#0f172a') + ';font-weight:700;">' + ETH_WEEKDAYS[wd] + '<br>' + mName + ' ' + d + (note && hasAny ? '<br><small>' + note + '</small>' : '') + '</td>';
+      const dayHead = '<td style="background:' + (isSun ? '#e11d48' : '#f1f5f9') + ';color:' + (isSun ? '#fff' : '#0f172a') + ';font-weight:700;">' + ETH_WEEKDAYS[wd] + '<br>' + mName + ' ' + d + (note && (md !== null || ed !== null) ? '<br><small>' + note + '</small>' : '') + '</td>';
       const sNote = specialNote(r);
-      if (note && !hasAny) { rowsHtml += '<tr>' + dayHead + '<td colspan="18" style="background:#e5e7eb;color:#374151;font-weight:700;text-align:center;">' + note + '</td></tr>'; continue; }
+      const closed = note && !hasSchool(r);
       rowsHtml += '<tr style="background:' + (isSun ? '#fff1f2' : '#f8fafc') + ';">' +
         dayHead +
+        (closed ? '<td colspan="10" style="background:#e5e7eb;color:#374151;font-weight:700;text-align:center;">' + note + '</td>' :
         '<td>' + esc(r.mStartTime) + '</td><td>' + esc(r.mStartKm) + '</td><td>' + esc(r.mEndKm) + '</td><td>' + esc(r.mEndTime) + '</td><td style="font-weight:700;">' + (md !== null ? fmtNum(md) : '') + '</td>' +
-        '<td>' + esc(r.eStartTime) + '</td><td>' + esc(r.eStartKm) + '</td><td>' + esc(r.eEndKm) + '</td><td>' + esc(r.eEndTime) + '</td><td style="font-weight:700;">' + (ed !== null ? fmtNum(ed) : '') + '</td>' +
+        '<td>' + esc(r.eStartTime) + '</td><td>' + esc(r.eStartKm) + '</td><td>' + esc(r.eEndKm) + '</td><td>' + esc(r.eEndTime) + '</td><td style="font-weight:700;">' + (ed !== null ? fmtNum(ed) : '') + '</td>') +
         (sNote ? '<td colspan="7" style="text-align:center;color:#6b7280;">' + esc(sNote) + '</td>' :
         '<td style="text-align:left;padding-left:2px;">' + esc(r.sOrderBy) + '</td><td style="text-align:left;padding-left:2px;">' + esc(r.sRoute) + '</td><td style="text-align:left;padding-left:2px;">' + esc(r.sReason) + '</td>' +
         '<td>' + esc(r.sTime) + '</td><td>' + esc(r.sStartKm) + '</td><td>' + esc(r.sEndKm) + '</td><td style="font-weight:700;">' + (sd !== null ? fmtNum(sd) : '') + '</td>') +
@@ -2047,7 +2047,7 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
       let h = '';
       if (special) {
         h = chip('ልዩ ትእዛዝ የለም', 's', 'ልዩ ትእዛዝ የለም') + chip('ዛሬ አልተንቀሳቀስኩም', 's', 'ዛሬ አልተንቀሳቀስኩም') + chip('ትእዛዝ ጻፍ', 's', 'write');
-      } else if (!hasTrip(r)) {
+      } else if (!hasSchool(r)) {
         h = DAY_OPTS.map(function (o) { return chip(o, 'd', o); }).join('') + chip('ሌላ…', 'other');
         const wd = getWeekdayIndex(state.year, state.month, day);
         if (wd === 5 || wd === 6) h += chip('ሁሉም ቅዳሜ/እሁድ ዕረፍት', 'weekend');
@@ -2061,7 +2061,7 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
       const r = state.rows[day] || (state.rows[day] = {});
       r.status = text;
       // በራስ የተሞላ መነሻ ኪ.ሜ ወደ ቀጣዩ የሥራ ቀን ይተላለፋል
-      if (text && r.mStartKm && !hasTrip(r)) {
+      if (text && r.mStartKm && !hasSchool(r)) {
         for (let n = day + 1; n <= getMonthDays(state.year, state.month); n++) {
           const x = state.rows[n] || {};
           if (x.status) continue;
@@ -2086,7 +2086,7 @@ else { box.className = 'svc-box ok'; lbl.textContent = 'ለቀጣይ ሰርቪ�
       if (act === 'weekend') {
         for (let d = 1; d <= getMonthDays(state.year, state.month); d++) {
           const wd = getWeekdayIndex(state.year, state.month, d), x = state.rows[d] || {};
-          if ((wd === 5 || wd === 6) && !x.status && !hasTrip(x)) setDay(d, 'ዕረፍት');
+          if ((wd === 5 || wd === 6) && !x.status && !hasSchool(x)) setDay(d, 'ዕረፍት');
         }
       }
       const sc = document.querySelector('.log-scroll'), top = sc.scrollTop, left = sc.scrollLeft;
