@@ -434,15 +434,17 @@
       box.innerHTML = '';
       Array.prototype.forEach.call(body.rows, function (tr, n) {
         var d = n + 1, cell = tr.querySelector('.day-cell'); if (!cell) return;
-        var parts = cell.children, note = tr.querySelector('.note-tx'), has = !!src(d, 'mStartKm');
+        var parts = cell.children, note = tr.querySelector('.note-tx'), closed = tr.querySelector('.note-cell:not(.soft)'), has = !!(src(d, 'mStartKm') || src(d, 'sOrderBy') || tr.querySelector('[data-kind="s"]'));
         var c = document.createElement('div'); c.className = 'fx-day' + (tr.classList.contains('sunday-row') ? ' sun' : '') + (tr.classList.contains('today-row') ? ' now' : '') + (openDays[d] ? ' open' : '');
         c.dataset.d = has ? d : '';
+        if (closed) c.dataset.off = '1';
         c.innerHTML = '<button type="button" class="fx-head" aria-expanded="' + !!openDays[d] + '"><span class="fx-num">' + d + '</span><span class="fx-t"></span>' + (has ? '<span class="fx-km"></span><span class="fx-arr">⌄</span>' : '') + '</button>';
         var t = c.querySelector('.fx-t'); t.textContent = parts[0].textContent;
-        var sm = document.createElement('small'); sm.textContent = note ? note.textContent : parts[1].textContent; t.appendChild(sm);
+        var sm = document.createElement('small'); sm.textContent = closed ? closed.textContent : parts[1].textContent; t.appendChild(sm);
         if (has) {
           var w = document.createElement('div'); w.className = 'fx-body'; var inner = document.createElement('div'); inner.className = 'fx-in-b'; w.appendChild(inner);
           SECS.forEach(function (S) {
+            if (closed && S[0] !== 's') return;
             var sec = document.createElement('div'); sec.className = 'fx-sec fx-' + S[0]; sec.innerHTML = '<h4>' + S[1] + '</h4>';
             S[2].forEach(function (f) {
               var s = src(d, S[0] + f); if (!s) return;
@@ -464,7 +466,8 @@
             inner.appendChild(sec);
           });
           var none = !['mEndKm', 'eEndKm', 'sEndKm'].some(function (f) { var x = src(d, f); return x && x.value; });
-          if (none && !src(d, 'mStartKm').disabled) inner.prepend(choice(T('📋 ትምህርት ዝግ · ዕረፍት · በዓል …', '📋 No school · Day off · Holiday …'), function () { poke(d, false); }));
+          if (closed) inner.prepend(choice('🚫 ' + closed.textContent + ' ✎', function () { poke(d, false); }));
+          else if (none && src(d, 'mStartKm') && !src(d, 'mStartKm').disabled) inner.prepend(choice(T('📋 ትምህርት ዝግ · ዕረፍት · በዓል …', '📋 No school · Day off · Holiday …'), function () { poke(d, false); }));
           c.appendChild(w);
           c.querySelector('.fx-head').onclick = function () { openDays[d] = !openDays[d]; c.classList.toggle('open'); this.setAttribute('aria-expanded', !!openDays[d]); };
         }
@@ -474,7 +477,7 @@
       refresh(); sub();
     }
     function sub() {
-      var n = $$('.fx-day', box).filter(function (c) { return !c.dataset.d || kmOf(c.dataset.d) > 0; }).length;
+      var n = $$('.fx-day', box).filter(function (c) { return c.dataset.off || !c.dataset.d || kmOf(c.dataset.d) > 0; }).length;
       master.querySelector('small').textContent = n + ' / ' + body.rows.length + T(' ቀናት ተመዝግበዋል · ', ' days recorded · ') + (monthOpen ? T('ለመሰብሰብ ይንኩ', 'tap to close') : T('ለማየት ይንኩ', 'tap to open'));
     }
     ['input', 'change'].forEach(function (type) {
