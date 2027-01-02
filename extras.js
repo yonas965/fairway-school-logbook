@@ -265,7 +265,7 @@
   function startI18n() {
     if (!EN) return;
     document.documentElement.lang = 'en';
-    document.title = 'Fairway School - Vehicle Logbook v18';
+    document.title = 'Fairway School - Vehicle Logbook';
     trExtra(document.body);
     new MutationObserver(function (list) { list.forEach(function (m) { m.type === 'characterData' ? trExtra(m.target) : m.addedNodes.forEach(trExtra); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
